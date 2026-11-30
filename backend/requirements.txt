@@ -4,6 +4,7 @@ SQLAlchemy==2.1.9
 anthropic==2.14.0
 stripe==17.1.0
 python-dotenv==1.2.4
+psycopg[binary]==3.3.9
 pydantic==2.14.4
 # tests
 pytest==9.2.0

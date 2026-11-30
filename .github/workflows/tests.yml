@@ -3,6 +3,18 @@ on: [push, pull_request]
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: logiagent
+          POSTGRES_PASSWORD: logiagent
+          POSTGRES_DB: logiagent_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U logiagent"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -12,6 +24,12 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q
+      - name: Tests on SQLite
+        run: python -m pytest -q
         env:
           AGENT_MODE: rules
+      - name: Tests on PostgreSQL
+        run: python -m pytest -q
+        env:
+          AGENT_MODE: rules
+          TEST_DATABASE_URL: postgresql+psycopg://logiagent:logiagent@localhost:5432/logiagent_test

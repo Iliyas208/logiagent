@@ -3,7 +3,7 @@ import hashlib
 import os
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, select
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from . import config
@@ -112,6 +112,18 @@ def init(url: str | None = None):
         if not s.scalar(select(Company).limit(1)):
             seed(s)
             s.commit()
+            sync_sequences(s)
+
+
+def sync_sequences(s: Session):
+    """PostgreSQL: seed rows use explicit ids (e.g. request 1042), so move each id sequence past them."""
+    if s.bind.dialect.name != "postgresql":
+        return
+    for table in Base.metadata.sorted_tables:
+        if "id" in table.c and table.c.id.autoincrement:
+            s.execute(text(f"SELECT setval(pg_get_serial_sequence('{table.name}', 'id'), "
+                           f"COALESCE((SELECT MAX(id) FROM {table.name}), 1))"))
+    s.commit()
 
 
 def get_session():

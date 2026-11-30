@@ -24,7 +24,7 @@
 
 ## Запуск
 
-Нужен Python 3.11+.
+Нужны Python 3.11+ и PostgreSQL (см. «База данных» ниже).
 
 ```bash
 cd backend
@@ -43,7 +43,25 @@ cp .env.example .env          # затем впишите ключи, см. ни
 | Владелец | owner@logiagent.test | тариф, лимит заявок, оплата |
 | Администратор | admin@logiagent.test | всё, плюс журнал решений и метрики |
 
-Через Docker: `docker compose up --build`.
+Через Docker (сайт + PostgreSQL с pgvector в контейнерах): `docker compose up --build`.
+
+### База данных
+
+Основная база — **PostgreSQL**. Таблицы и демо-данные создаются сами при первом запуске сервера.
+
+Локально (macOS, Homebrew):
+```bash
+brew install postgresql@16 && brew services start postgresql@16
+createuser -P logiagent          # пароль: logiagent (или свой — тогда поменяйте его в .env)
+createdb -O logiagent logiagent
+```
+Windows: установщик с https://www.postgresql.org/download/windows/, затем те же пользователь и база через pgAdmin или `psql`.
+
+В `backend/.env`:
+```
+DATABASE_URL=postgresql+psycopg://logiagent:logiagent@localhost:5432/logiagent
+```
+Если `DATABASE_URL` пустой, сервер использует файл SQLite `backend/logiagent.db` — удобно для быстрого запуска без PostgreSQL. В IntelliJ IDEA базу можно открыть на панели **Database** (Data Source → PostgreSQL).
 
 ### Ключи (backend/.env)
 
@@ -62,12 +80,12 @@ cd backend
 .venv/bin/python -m pytest -q
 ```
 
-LLM и Stripe в тестах подменены, ключи и интернет не нужны. Тесты запускаются в GitHub Actions на каждый push.
+LLM и Stripe в тестах подменены, ключи и интернет не нужны. По умолчанию тесты идут на временной SQLite; чтобы прогнать их на PostgreSQL, задайте `TEST_DATABASE_URL` (отдельная база, например `logiagent_test`: она очищается перед каждым тестом). В GitHub Actions тесты на каждый push идут на обеих базах.
 
 ## Стек
 
 - Backend: Python, FastAPI, SQLAlchemy
-- БД: SQLite для локального запуска, PostgreSQL через `DATABASE_URL` (pgvector для RAG — Milestone 3)
+- БД: PostgreSQL (SQLAlchemy, драйвер psycopg 3); в Docker — образ с pgvector для RAG (Milestone 3)
 - LLM: Claude API (структурированный вывод для агента заявок, вызов инструментов для агента поддержки)
 - Оплата: Stripe Checkout, тестовый режим, подписка по тарифам
 - Frontend: одна страница на HTML/JS по макету из Figma (переход на React + TypeScript — Milestone 3)

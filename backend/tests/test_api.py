@@ -1,10 +1,17 @@
-"""API tests. The LLM and Stripe are replaced with fakes, so the tests need no keys and no network."""
+"""API tests. The LLM and Stripe are replaced with fakes, so the tests need no keys and no network.
+
+By default each test gets a fresh SQLite file. Set TEST_DATABASE_URL to run them against PostgreSQL
+(the database is wiped before every test), e.g.
+TEST_DATABASE_URL=postgresql+psycopg://logiagent:...@localhost:5432/logiagent_test
+"""
 import json
+import os
 from datetime import date
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
 from app import db
 from app.agents import intake, rules, support
@@ -15,7 +22,13 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENT_MODE", "rules")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    db.init(f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    url = os.getenv("TEST_DATABASE_URL")
+    if url:
+        engine = create_engine(url)
+        db.Base.metadata.drop_all(engine)
+        engine.dispose()
+    db.init(url or f"sqlite:///{tmp_path / 'test.db'}")
     from app.main import app
     with TestClient(app) as c:
         yield c
@@ -62,6 +75,7 @@ def test_complete_request_is_created_automatically(client):
     r = client.post("/api/requests", headers=h, json={"text": "12 тонн из Алматы в Астану до 25 ноября, тент, ул. Абая, 5"}).json()
     req = r["request"]
     assert req["status"] == "auto" and req["agent_mode"] == "rules"
+    assert req["id"] == 1056  # numbering continues after the seeded requests (PostgreSQL sequence)
     assert req["confidence"] >= 80 and len(req["carriers"]) == 3 and req["km"] > 1000
     assert r["company"]["used"] == 313
 
