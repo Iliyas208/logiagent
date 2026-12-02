@@ -26,7 +26,7 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(200), unique=True)
     name: Mapped[str] = mapped_column(String(200))
-    role: Mapped[str] = mapped_column(String(20))  # client | manager | owner | admin
+    role: Mapped[str] = mapped_column(String(20))  # client | manager | owner (head of company)
     company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"))
     password_hash: Mapped[str] = mapped_column(String(200))
 
@@ -146,8 +146,7 @@ DEMO_PASSWORD = "demo123"
 DEMO_USERS = [
     ("client@logiagent.test", "ООО «Север-Транс»", "client"),
     ("manager@logiagent.test", "Айдана", "manager"),
-    ("owner@logiagent.test", "Владелец", "owner"),
-    ("admin@logiagent.test", "Диас", "admin"),
+    ("owner@logiagent.test", "Руководитель", "owner"),
 ]
 
 
@@ -165,11 +164,6 @@ def seed(s: Session):
         Request(id=1042, status="transit", confidence=93, eta="завтра до 18:00", origin="Алматы", destination="Астана",
                 weight_t=12, date="2026-11-20", deadline=True, vehicle="Тентованная фура, 20 т",
                 address="ул. Кабанбай батыра, 12", text="12 т стройматериалов из Алматы в Астану", **common),
-        Request(id=1048, status="review", confidence=61, kind="doc", reason="Вес в накладной больше на 0,8 т",
-                origin="Алматы", destination="Астана", weight_t=12, date="2026-11-25", vehicle="Тентованная фура, 20 т",
-                address="ул. Кабанбай батыра, 12", text="12 т стройматериалов из Алматы в Астану",
-                doc={"origin": "Алматы", "destination": "Астана", "weight_t": 12.8, "date": "2026-11-25",
-                     "address": "ул. Кабанбай батыра, 12"}, **common),
         Request(id=1051, status="review", confidence=54, reason="Не указана дата доставки",
                 text="Перевезти 8 тонн муки из Шымкента в Караганду, срочно.", origin="Шымкент",
                 destination="Караганда", weight_t=8, vehicle="Среднетоннажный, 10 т", vehicle_guess=True, **common),
@@ -181,7 +175,6 @@ def seed(s: Session):
         ("Агент заявок", "Создана заявка № 1050", 91, "auto"),
         ("Агент заявок", "Не указана дата в заявке № 1051", 54, "manual"),
         ("Агент поддержки", "Ответ о статусе заявки № 1042", 97, "auto"),
-        ("Агент документов", "Накладная № 1048 не совпала с заявкой по весу", 61, "manual"),
         ("Агент заявок", "Создана заявка № 1052", 94, "auto"),
     ]:
         s.add(LogEntry(company_id=1, agent=agent, action=action, confidence=conf, result=res))

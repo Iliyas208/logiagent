@@ -276,9 +276,7 @@ td input{height:32px!important}
 /* ---------- Landing ---------- */
 .hero{padding:72px 0 56px}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
-.kicker{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12.5px;color:var(--ink-2);box-shadow:var(--shadow-sm)}
-.kicker span{height:18px;padding:0 7px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink);font-weight:600;font-size:11.5px;display:grid;place-items:center}
-.hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.06;letter-spacing:-.035em;margin-top:20px}
+.hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.06;letter-spacing:-.035em}
 .hero h1 .soft{color:var(--muted)}
 .hero .lead{font-size:17px;color:var(--ink-2);max-width:50ch;margin-top:18px;line-height:1.6}
 .hero .row{margin-top:28px}
@@ -297,6 +295,7 @@ td input{height:32px!important}
 .section h2{font-size:clamp(24px,3vw,30px);letter-spacing:-.025em}
 .section .intro{color:var(--muted);font-size:15px;max-width:58ch;margin-top:8px}
 .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .feature{padding:20px}
 .feature .ico{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--subtle);display:grid;place-items:center;color:var(--ink-2);margin-bottom:14px}
 .feature h3{font-size:15px;margin-bottom:6px}
@@ -308,13 +307,6 @@ td input{height:32px!important}
 .step .n{font-family:var(--f-mono);font-size:12px;color:var(--brand-ink);font-weight:500}
 .step h3{font-size:15px;margin:8px 0 6px}
 .step p{color:var(--muted)}
-.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
-.role{display:flex;flex-direction:column;gap:6px;padding:16px;text-decoration:none;transition:border-color .15s,box-shadow .15s}
-.role:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
-.role .who-l{font-size:12px;color:var(--muted);font-weight:500}
-.role h3{font-size:14.5px}
-.role p{color:var(--muted);font-size:13px}
-.role .go{margin-top:auto;padding-top:8px;font-size:13px;font-weight:500;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
 .site-foot{border-top:1px solid var(--line);padding:24px 0 calc(24px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:13px}
 .site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 .site-foot a{color:var(--ink-2)}
@@ -339,12 +331,9 @@ td input{height:32px!important}
 .chat-backdrop{position:fixed;inset:0;z-index:25;background:rgba(16,24,40,.45)}
 
 /* ---------- Responsive ---------- */
-@media (max-width:1100px){
-  .roles{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media (max-width:960px){
   .grid2,.grid-qd,.hero-grid{grid-template-columns:minmax(0,1fr)}
-  .plans,.cols3{grid-template-columns:minmax(0,1fr)}
+  .plans,.cols3,.cols2{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi:nth-child(2){border-right:0}
   .kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}
@@ -365,7 +354,7 @@ td input{height:32px!important}
   .page{padding:20px max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px))}
 }
 @media (max-width:560px){
-  .form-grid,.roles{grid-template-columns:minmax(0,1fr)}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
   .dl{grid-template-columns:118px minmax(0,1fr)}
   .me div{display:none}
   body:not(.is-app) .agent{display:none}
@@ -390,7 +379,6 @@ td input{height:32px!important}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></symbol>
-  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
@@ -401,10 +389,10 @@ td input{height:32px!important}
     <a class="logo" href="#home" aria-label="LogiAgent, на главную"><span class="logo-mark"><svg class="i"><use href="#i-truck"/></svg></span>LogiAgent</a>
     <nav class="nav" aria-label="Разделы">
       <div class="nav-label">Рабочее место</div>
-      <a href="#client" data-nav="client" data-roles="client owner admin"><svg class="i"><use href="#i-inbox"/></svg>Заявки</a>
-      <a href="#manager" data-nav="manager" data-roles="manager admin"><svg class="i"><use href="#i-check-list"/></svg>Очередь проверки<span class="count num" id="nav-queue" hidden></span></a>
-      <a href="#pricing" data-nav="pricing" data-roles="owner admin"><svg class="i"><use href="#i-card"/></svg>Тариф и оплата</a>
-      <a href="#admin" data-nav="admin" data-roles="admin"><svg class="i"><use href="#i-activity"/></svg>Журнал</a>
+      <a href="#client" data-nav="client" data-roles="client"><svg class="i"><use href="#i-inbox"/></svg>Заявки</a>
+      <a href="#manager" data-nav="manager" data-roles="manager"><svg class="i"><use href="#i-check-list"/></svg>Очередь проверки<span class="count num" id="nav-queue" hidden></span></a>
+      <a href="#admin" data-nav="admin" data-roles="owner"><svg class="i"><use href="#i-activity"/></svg>Журнал</a>
+      <a href="#pricing" data-nav="pricing" data-roles="owner"><svg class="i"><use href="#i-card"/></svg>Тариф и оплата</a>
     </nav>
     <div class="side-foot">
       <span class="agent" id="agent-badge"></span>
@@ -435,7 +423,6 @@ td input{height:32px!important}
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="kicker"><span>Новое</span>Агент поддержки с инструментами</span>
         <h1>Заявки на перевозку разбираются сами. <span class="soft">Сложное получает менеджер.</span></h1>
         <p class="lead">LogiAgent читает заявку, написанную обычным текстом, подбирает перевозчика и отвечает клиенту о статусе груза. Если агент не уверен, он не угадывает, а передаёт задачу человеку.</p>
         <div class="row">
@@ -449,7 +436,7 @@ td input{height:32px!important}
         </div>
       </div>
       <div class="preview" aria-label="Пример работы агента заявок">
-        <div class="preview-h"><span>Входящая заявка · WhatsApp</span><span class="pill b-ok">Создана автоматически</span></div>
+        <div class="preview-h"><span>Пример: заявка клиента</span><span class="pill b-ok">Создана автоматически</span></div>
         <div class="preview-b">
           <div class="inmsg"><span class="avatar">СТ</span><p>Нужно отправить 12 тонн стройматериалов из Алматы в Астану до 25 ноября, фура с тентом. Выгрузка на Кабанбай батыра, 12.</p></div>
           <dl class="dl">
@@ -482,28 +469,15 @@ td input{height:32px!important}
 
   <div class="section">
     <div class="wrap">
-      <h2>Три агента</h2>
+      <h2>Два агента</h2>
       <p class="intro">Каждый отвечает за свою часть работы и пишет решения в общий журнал.</p>
-      <div class="cols3">
+      <div class="cols3 cols2">
         <div class="card feature"><div class="ico"><svg class="i"><use href="#i-inbox"/></svg></div><h3>Агент заявок</h3><p>Превращает текст клиента в заявку со всеми полями и оценивает, можно ли отдать её перевозчику без уточнений.</p></div>
         <div class="card feature"><div class="ico"><svg class="i"><use href="#i-chat"/></svg></div><h3>Агент поддержки</h3><p>Отвечает клиенту о статусе груза, сам вызывает нужные инструменты и передаёт сложные вопросы менеджеру.</p></div>
-        <div class="card feature"><div class="ico"><svg class="i"><use href="#i-doc"/></svg></div><h3>Агент документов</h3><p>Сверяет накладную с заявкой и подсвечивает расхождения по весу и адресу.</p><div class="tag"><span class="pill plain b-ink">В разработке</span></div></div>
       </div>
     </div>
   </div>
 
-  <div class="section">
-    <div class="wrap">
-      <h2>Кабинеты по ролям</h2>
-      <p class="intro">Заявки, очередь, оплата и журнал связаны одной базой данных.</p>
-      <div class="roles">
-        <a class="card role" href="#client"><span class="who-l">Клиент</span><h3>Заявки и статус груза</h3><p>Агент заявок и чат с агентом поддержки.</p><span class="go">Открыть<svg class="i"><use href="#i-arrow"/></svg></span></a>
-        <a class="card role" href="#manager"><span class="who-l">Менеджер</span><h3>Очередь проверки</h3><p>Только случаи, где агент не уверен.</p><span class="go">Открыть<svg class="i"><use href="#i-arrow"/></svg></span></a>
-        <a class="card role" href="#pricing"><span class="who-l">Владелец</span><h3>Тариф и оплата</h3><p>Лимит заявок и Stripe Checkout.</p><span class="go">Открыть<svg class="i"><use href="#i-arrow"/></svg></span></a>
-        <a class="card role" href="#admin"><span class="who-l">Администратор</span><h3>Журнал и метрики</h3><p>Все решения агентов и людей.</p><span class="go">Открыть<svg class="i"><use href="#i-arrow"/></svg></span></a>
-      </div>
-    </div>
-  </div>
 </section>
 
 <!-- ============ Клиент ============ -->
@@ -515,7 +489,7 @@ td input{height:32px!important}
     </div>
     <div class="grid2">
       <div class="card">
-        <div class="card-h"><h2 class="card-title">Новая заявка</h2><span class="muted num" id="quota"></span></div>
+        <div class="card-h"><h2 class="card-title">Новая заявка</h2></div>
         <div class="card-b stack">
           <div class="field">
             <label for="req-text">Текст заявки</label>
@@ -529,7 +503,7 @@ td input{height:32px!important}
           </div>
           <p class="err" id="req-err" hidden></p>
         </div>
-        <div class="card-f"><span class="hint">Порог автоматической обработки — 80%</span><button type="button" class="btn" id="req-send"><svg class="i"><use href="#i-send"/></svg>Отправить агенту</button></div>
+        <div class="card-f"><span class="hint num" id="quota"></span><button type="button" class="btn" id="req-send"><svg class="i"><use href="#i-send"/></svg>Отправить агенту</button></div>
       </div>
       <div class="card" id="agent-out" aria-live="polite"></div>
     </div>
@@ -560,7 +534,7 @@ td input{height:32px!important}
 <section id="view-pricing" hidden>
   <div class="page">
     <div class="page-head">
-      <div><div class="crumb">Владелец</div><h1>Тариф и оплата</h1><p>Тариф ограничивает число заявок, которые агенты обрабатывают за месяц.</p></div>
+      <div><div class="crumb">Руководитель</div><h1>Тариф и оплата</h1><p>Тариф ограничивает число заявок, которые агенты обрабатывают за месяц.</p></div>
     </div>
     <div class="card card-b usage" style="margin-bottom:16px">
       <div class="stack" style="gap:10px">
@@ -606,7 +580,7 @@ td input{height:32px!important}
 <section id="view-admin" hidden>
   <div class="page">
     <div class="page-head">
-      <div><div class="crumb">Администратор</div><h1>Журнал и метрики</h1><p>Все решения агентов и людей из базы данных.</p></div>
+      <div><div class="crumb">Руководитель</div><h1>Журнал и метрики</h1><p>Все решения агентов и людей из базы данных.</p></div>
       <button type="button" class="btn btn-secondary" id="reset">Сбросить демо-данные</button>
     </div>
     <div class="card kpis" id="metrics"></div>
@@ -659,8 +633,7 @@ const EXAMPLES = [
 const ROLES = {
   client:  ['client@logiagent.test',  'Клиент',        'Заявки и чат с агентом поддержки', 'client'],
   manager: ['manager@logiagent.test', 'Менеджер',      'Очередь заявок, где агент не уверен', 'manager'],
-  owner:   ['owner@logiagent.test',   'Владелец',      'Тариф, лимит заявок и оплата', 'pricing'],
-  admin:   ['admin@logiagent.test',   'Администратор', 'Журнал, метрики и все разделы', 'admin']
+  owner:   ['owner@logiagent.test',   'Руководитель',  'Журнал решений агентов, тариф и оплата', 'admin']
 };
 const DEMO_PASSWORD = 'demo123';
 const STATUS = {
@@ -771,7 +744,7 @@ function emptyResult(){
   $('agent-out').innerHTML = `<div class="card-h"><h2 class="card-title">Результат разбора</h2></div>
     <div class="empty">${ICON('sparkle')}<b>Здесь появится разобранная заявка</b><span>${status.agent === 'llm' ? 'Заявку разберёт модель ' + esc(modelName(status.model)) + '.' : 'Ключ LLM не задан — сработает разбор на правилах.'}</span></div>`;
 }
-function renderQuota(c){ if (c) $('quota').textContent = `${c.plan_name} · ${c.used} из ${c.limit.toLocaleString('ru-RU')}`; }
+function renderQuota(c){ if (c) $('quota').textContent = `Тариф ${c.plan_name}: ${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок`; }
 async function loadClient(){
   renderQuota(me.company);
   const list = await api('/api/requests');
@@ -796,7 +769,7 @@ async function sendRequest(){
     me.company = r.company; renderQuota(r.company); loadClient(); refreshQueueBadge();
   } catch (e) {
     clearInterval(tick); emptyResult();
-    err.innerHTML = esc(e.message) + (/Лимит/.test(e.message) && me.user.role !== 'client' ? ' <a href="#pricing">Перейти к тарифам</a>' : '');
+    err.textContent = e.message;
     err.hidden = false;
   } finally { btn.disabled = false; }
 }
@@ -822,7 +795,7 @@ $('chat-form').addEventListener('submit', async e => {
 
 const fab = $('chat-fab'), panel = $('chat-panel');
 const GREETING = '<b>АГЕНТ ПОДДЕРЖКИ</b>Здравствуйте! Спросите, где ваш груз — например, «где заявка № 1042?» — или задайте вопрос про сроки, документы и оплату.';
-const chatAllowed = () => !!me && ['client','owner','admin'].includes(me.user.role);
+const chatAllowed = () => !!me && me.user.role === 'client';
 function resetChat(){ chatHistory = []; $('chat-log').innerHTML = ''; chatAdd('bot', GREETING); }
 function updateFab(){ if (!chatAllowed()) closeChat(); fab.hidden = !chatAllowed() || panel.classList.contains('open') || !document.body.classList.contains('is-app'); }
 function openChat(question, send){
@@ -854,7 +827,7 @@ $('chat-suggest').addEventListener('click', e => { const b = e.target.closest('[
 let queueData = [], selected = null;
 async function refreshQueueBadge(){
   const b = $('nav-queue');
-  if (!me || !['manager','admin'].includes(me.user.role)){ b.hidden = true; return; }
+  if (!me || me.user.role !== 'manager'){ b.hidden = true; return; }
   try { queueData = await api('/api/queue'); b.textContent = queueData.length; b.hidden = !queueData.length; } catch (e) {}
 }
 async function loadManager(){
@@ -868,29 +841,15 @@ function renderManager(){
     : `<div class="empty">${ICON('check')}<b>Очередь пуста</b><span>Все заявки обработаны.</span></div>`;
   const r = q.find(x => x.id === selected), box = $('q-detail');
   if (!r){ box.innerHTML = `<div class="empty">${ICON('check-list')}<b>Нечего проверять</b><span>Когда агент не уверен, заявка появится здесь.</span></div>`; return; }
-  let body, head;
-  if (r.kind === 'doc' && r.doc){
-    const d = r.doc;
-    const rows = [['Маршрут', `${r.origin} → ${r.destination}`, `${d.origin} → ${d.destination}`],['Вес груза', wtxt(r.weight_t), wtxt(d.weight_t)],['Срок', fdate(r.date), fdate(d.date)],['Адрес выгрузки', r.address, d.address]];
-    head = 'Сверка с накладной';
-    body = `<div class="card" style="box-shadow:none"><div class="tbl-wrap"><table><thead><tr><th>Поле</th><th>Заявка</th><th>Накладная</th><th></th></tr></thead><tbody>${rows.map(([k,a,b])=>{const bad=a!==b;return `<tr class="${bad?'bad':''}"><td class="muted">${k}</td><td>${esc(a)}</td><td>${bad?`<b style="color:var(--bad)">${esc(b)}</b>`:esc(b)}</td><td class="t-right">${bad?pill('b-bad','Расхождение'):pill('b-ok','Совпадает')}</td></tr>`}).join('')}</tbody></table></div></div>
-      <div class="note warn">${ICON('alert')}<div><b>Агент документов:</b> ${esc(r.reason)}. Уверенность ${r.confidence}% ниже порога ${thr}%.</div></div>
-      <p class="err" id="m-err" hidden></p>`;
-  } else {
-    const fld = (key, label, val, ph) => `<tr class="${val?'':'bad'}"><td class="muted">${label}</td><td>${val ? esc(val) : `<input type="text" data-f="${key}" placeholder="${ph}" aria-label="${label}">`}</td><td class="t-right">${val?pill('b-ok','Найдено'):pill('b-bad','Нет данных')}</td></tr>`;
-    head = 'Разбор агента';
-    body = `${r.text ? `<div class="note">${ICON('chat')}<div><b>Текст клиента:</b> ${esc(r.text)}</div></div>` : ''}
-      <div class="card" style="box-shadow:none"><div class="tbl-wrap"><table><thead><tr><th>Поле</th><th>Значение</th><th></th></tr></thead><tbody>
-      ${fld('origin','Откуда',r.origin,'Город')}${fld('destination','Куда',r.destination,'Город')}${fld('weight_t','Вес, т',r.weight_t!=null?wtxt(r.weight_t):null,'Например, 12')}${fld('date','Срок',fdate(r.date,r.deadline),'ГГГГ-ММ-ДД')}${fld('vehicle','Тип машины',r.vehicle,'Например, тент 20 т')}${fld('address','Адрес выгрузки',r.address,'Улица, дом')}
-      </tbody></table></div></div>
-      <div class="note warn">${ICON('alert')}<div><b>Причина:</b> ${esc(r.reason||'')}. Заполните пустые поля и подтвердите заявку.</div></div>
-      <p class="err" id="m-err" hidden></p>`;
-  }
-  const actions = r.kind === 'doc' && r.doc
-    ? `<button type="button" class="btn btn-secondary" data-act="return">Запросить у клиента</button><div class="row"><button type="button" class="btn btn-secondary" data-act="confirm">Оставить вес заявки</button><button type="button" class="btn" data-act="accept_doc">Принять вес накладной</button></div>`
-    : `<button type="button" class="btn btn-secondary" data-act="return">Вернуть клиенту</button><button type="button" class="btn" data-act="confirm">Подтвердить заявку</button>`;
-  box.innerHTML = `<div class="card-h"><div><h2 class="card-title">Заявка <span class="mono">#${r.id}</span> · ${head}</h2></div><div class="row" style="gap:6px">${modeBadge(r.agent_mode)}${pill('b-warn num', 'уверенность ' + r.confidence + '%')}</div></div>
-    <div class="card-b stack">${body}</div><div class="card-f">${actions}</div>`;
+  const fld = (key, label, val, ph) => `<tr class="${val?'':'bad'}"><td class="muted">${label}</td><td>${val ? esc(val) : `<input type="text" data-f="${key}" placeholder="${ph}" aria-label="${label}">`}</td><td class="t-right">${val?pill('b-ok','Найдено'):pill('b-bad','Нет данных')}</td></tr>`;
+  const body = `${r.text ? `<div class="note">${ICON('chat')}<div><b>Текст клиента:</b> ${esc(r.text)}</div></div>` : ''}
+    <div class="card" style="box-shadow:none"><div class="tbl-wrap"><table><thead><tr><th>Поле</th><th>Значение</th><th></th></tr></thead><tbody>
+    ${fld('origin','Откуда',r.origin,'Город')}${fld('destination','Куда',r.destination,'Город')}${fld('weight_t','Вес, т',r.weight_t!=null?wtxt(r.weight_t):null,'Например, 12')}${fld('date','Срок',fdate(r.date,r.deadline),'ГГГГ-ММ-ДД')}${fld('vehicle','Тип машины',r.vehicle,'Например, тент 20 т')}${fld('address','Адрес выгрузки',r.address,'Улица, дом')}
+    </tbody></table></div></div>
+    <div class="note warn">${ICON('alert')}<div><b>Причина:</b> ${esc(r.reason||'')}. Заполните пустые поля и подтвердите заявку.</div></div>
+    <p class="err" id="m-err" hidden></p>`;
+  box.innerHTML = `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${modeBadge(r.agent_mode)}${pill('b-warn num', 'уверенность ' + r.confidence + '%')}</div></div>
+    <div class="card-b stack">${body}</div><div class="card-f"><button type="button" class="btn btn-secondary" data-act="return">Вернуть клиенту</button><button type="button" class="btn" data-act="confirm">Подтвердить заявку</button></div>`;
 }
 $('queue').addEventListener('click', e => { const b = e.target.closest('.qitem'); if (!b) return; selected = +b.dataset.id; renderManager(); });
 $('q-detail').addEventListener('click', async e => {
@@ -1003,8 +962,8 @@ $('reset').addEventListener('click', async () => {
 });
 
 /* ---------- Маршрутизация ---------- */
-const VIEWS = {home:null, login:null, client:'client owner', manager:'manager', pricing:'owner', checkout:'owner', admin:'admin'};
-const allowed = v => !VIEWS[v] || (me && (me.user.role === 'admin' || VIEWS[v].split(' ').includes(me.user.role)));
+const VIEWS = {home:null, login:null, client:'client', manager:'manager', pricing:'owner', checkout:'owner', admin:'owner'};
+const allowed = v => !VIEWS[v] || (me && VIEWS[v] === me.user.role);
 function show(v){
   Object.keys(VIEWS).forEach(n => $('view-'+n).hidden = n !== v);
   document.body.classList.toggle('is-app', !!VIEWS[v]);

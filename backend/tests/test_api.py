@@ -65,7 +65,9 @@ def test_login_and_roles(client):
     assert client.get("/api/me", headers=h).json()["user"]["role"] == "client"
     assert client.get("/api/queue", headers=h).status_code == 403
     assert client.get("/api/admin/overview", headers=h).status_code == 403
-    assert client.get("/api/admin/overview", headers=login(client, "admin")).status_code == 200
+    assert client.get("/api/admin/overview", headers=login(client, "owner")).status_code == 200
+    assert client.post("/api/requests", headers=login(client, "manager"), json={"text": "12 т из Алматы в Астану"}).status_code == 403
+    assert client.post("/api/login", json={"email": "admin@logiagent.test", "password": db.DEMO_PASSWORD}).status_code == 401
 
 
 # ---------- intake agent ----------
@@ -150,8 +152,6 @@ def test_manager_fills_missing_field_and_confirms(client):
     assert bad.status_code == 422
     ok = client.post("/api/requests/1051/resolve", headers=h, json={"action": "confirm", "fields": {"date": "2026-12-01"}})
     assert ok.json()["status"] == "confirmed" and ok.json()["carriers"]
-    doc = client.post("/api/requests/1048/resolve", headers=h, json={"action": "accept_doc"}).json()
-    assert doc["weight_t"] == 12.8
 
 
 # ---------- support agent ----------

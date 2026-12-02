@@ -1,4 +1,4 @@
-"""LogiAgent API: auth and roles, request intake agent, manager queue, support agent, payments, admin log.
+"""LogiAgent API: auth and roles, request intake agent, manager queue, support agent, payments, decision log.
 
 Run: uvicorn app.main:app --reload   (from the backend/ folder), then open http://localhost:8000
 """
@@ -45,7 +45,7 @@ def current_user(authorization: str = Header(default=""), s: Session = Depends(d
 
 def role(*allowed: str):
     def check(user: User = Depends(current_user)) -> User:
-        if user.role not in allowed and user.role != "admin":
+        if user.role not in allowed:
             raise HTTPException(403, "Недостаточно прав для этого раздела")
         return user
     return check
@@ -111,11 +111,11 @@ class RequestIn(BaseModel):
 
 
 @app.post("/api/requests")
-def create_request(body: RequestIn, user: User = Depends(role("client", "owner")), s: Session = Depends(db.get_session)):
+def create_request(body: RequestIn, user: User = Depends(role("client")), s: Session = Depends(db.get_session)):
     company = s.get(Company, user.company_id)
     limit = config.PLANS[company.plan]["limit"]
     if company.used >= limit:
-        raise HTTPException(402, f"Лимит тарифа {config.PLANS[company.plan]['name']} исчерпан ({limit} заявок). Смените тариф.")
+        raise HTTPException(402, f"Лимит тарифа {config.PLANS[company.plan]['name']} исчерпан ({limit} заявок). Руководитель компании может сменить тариф.")
     result = intake.process(body.text, s.scalars(select(Carrier)).all())
     f = result["fields"]
     r = Request(company_id=company.id, created_by=user.id, text=body.text, origin=f["origin"],
@@ -150,7 +150,7 @@ def queue(user: User = Depends(role("manager")), s: Session = Depends(db.get_ses
 
 
 class ResolveIn(BaseModel):
-    action: Literal["confirm", "accept_doc", "return"]
+    action: Literal["confirm", "return"]
     fields: dict[str, str] = {}
 
 
@@ -166,8 +166,6 @@ def resolve(rid: int, body: ResolveIn, user: User = Depends(role("manager")), s:
         r.status = "returned"
         action = f"Заявка № {r.id} возвращена клиенту на уточнение"
     else:
-        if body.action == "accept_doc" and r.doc:
-            r.weight_t = r.doc.get("weight_t", r.weight_t)
         for key, value in body.fields.items():
             if key in EDITABLE and value.strip():
                 if key == "weight_t":
@@ -195,7 +193,7 @@ class SupportIn(BaseModel):
 
 
 @app.post("/api/support")
-def support_chat(body: SupportIn, user: User = Depends(role("client", "owner")), s: Session = Depends(db.get_session)):
+def support_chat(body: SupportIn, user: User = Depends(role("client")), s: Session = Depends(db.get_session)):
     q = select(Request).where(Request.company_id == user.company_id, Request.kind == "request")
     if user.role == "client":
         q = q.where((Request.created_by == user.id) | (Request.agent_mode == "seed"))
@@ -287,10 +285,10 @@ async def stripe_webhook(request: HttpRequest, s: Session = Depends(db.get_sessi
     return {"ok": True}
 
 
-# ---------- admin ----------
+# ---------- head of company: log and metrics ----------
 
 @app.get("/api/admin/overview")
-def overview(user: User = Depends(role("admin")), s: Session = Depends(db.get_session)):
+def overview(user: User = Depends(role("owner")), s: Session = Depends(db.get_session)):
     company = s.get(Company, user.company_id)
     counts = dict(s.execute(select(Request.status, func.count()).where(Request.company_id == company.id)
                             .group_by(Request.status)).all())
@@ -306,7 +304,7 @@ def overview(user: User = Depends(role("admin")), s: Session = Depends(db.get_se
 
 
 @app.post("/api/admin/reset")
-def reset(user: User = Depends(role("admin"))):
+def reset(user: User = Depends(role("owner"))):
     """Recreate the demo database (keeps the current login)."""
     db.Base.metadata.drop_all(db._engine)
     db.init(str(db._engine.url.render_as_string(hide_password=False)))
