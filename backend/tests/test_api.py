@@ -283,3 +283,32 @@ def test_groq_error_falls_back_to_rules(client, monkeypatch):
     req = client.post("/api/requests", headers=login(client, "client"),
                       json={"text": "12 тонн из Алматы в Астану до 25 ноября, тент, ул. Абая, 5"}).json()["request"]
     assert req["agent_mode"] == "rules (LLM недоступна)"
+
+
+# ---------- ML classifiers ----------
+
+def test_ml_classifies_topic_and_urgency():
+    from app import ml
+    assert ml.classify("где мой груз по заявке 1042?")["intent"] == "status"
+    assert ml.classify("груз пришёл разбитый, требую компенсацию")["intent"] == "complaint"
+    assert ml.classify("отмените заявку 1055, пожалуйста")["intent"] == "cancel"
+    r = ml.classify("Срочно нужна фура: 20 тонн цемента из Шымкента в Алматы")
+    assert r["intent"] == "request" and r["urgent"]
+    assert not ml.classify("Нужно отправить 5 т мебели из Тараза в Астану на следующей неделе")["urgent"]
+
+
+def test_urgent_request_goes_first_in_queue(client):
+    h = login(client, "client")
+    req = client.post("/api/requests", headers=h, json={"text": "Срочно! Груз в Караганду, горит"}).json()
+    assert req["request"]["urgent"] and req["ml"]["urgent"]
+    queue = client.get("/api/queue", headers=login(client, "manager")).json()
+    assert [q["urgent"] for q in queue] == sorted([q["urgent"] for q in queue], reverse=True)
+    assert req["request"]["id"] in [q["id"] for q in queue if q["urgent"]]
+
+
+def test_complaint_in_chat_goes_to_manager(client):
+    r = client.post("/api/support", headers=login(client, "client"),
+                    json={"message": "Груз пришёл повреждённым, коробки мокрые, кто возместит ущерб?"}).json()
+    assert r["ml"]["intent"] == "complaint" and r["escalated"]
+    log = client.get("/api/admin/overview", headers=login(client, "owner")).json()["log"]
+    assert any("жалоба клиента (ML" in e["action"] for e in log)

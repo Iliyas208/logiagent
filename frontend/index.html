@@ -324,6 +324,7 @@ td input{height:32px!important}
 .msg.bot{align-self:flex-start;background:var(--subtle);border:1px solid var(--line);border-bottom-left-radius:4px;color:var(--ink-2)}
 .msg.bot b{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
 .msg .tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.msg .topic{margin-top:6px;font-size:11.5px;color:var(--muted)}
 .msg .tools code{font-family:var(--f-mono);font-size:11px;padding:2px 6px;border-radius:4px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
 .chat-suggest{padding:0 16px 10px}
 .chat-form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
@@ -469,11 +470,12 @@ td input{height:32px!important}
 
   <div class="section">
     <div class="wrap">
-      <h2>Два агента</h2>
-      <p class="intro">Каждый отвечает за свою часть работы и пишет решения в общий журнал.</p>
-      <div class="cols3 cols2">
+      <h2>Что внутри</h2>
+      <p class="intro">Два ИИ-агента на языковой модели и ML-классификатор. Все решения пишутся в общий журнал.</p>
+      <div class="cols3">
         <div class="card feature"><div class="ico"><svg class="i"><use href="#i-inbox"/></svg></div><h3>Агент заявок</h3><p>Превращает текст клиента в заявку со всеми полями и оценивает, можно ли отдать её перевозчику без уточнений.</p></div>
         <div class="card feature"><div class="ico"><svg class="i"><use href="#i-chat"/></svg></div><h3>Агент поддержки</h3><p>Отвечает клиенту о статусе груза, сам вызывает нужные инструменты и передаёт сложные вопросы менеджеру.</p></div>
+        <div class="card feature"><div class="ico"><svg class="i"><use href="#i-sparkle"/></svg></div><h3>ML-классификатор</h3><p>Определяет тему и срочность каждого сообщения: срочные заявки поднимаются в очереди, жалобы сразу уходят менеджеру.</p></div>
       </div>
     </div>
   </div>
@@ -730,16 +732,19 @@ function meterHTML(conf, thr){
     <div class="meter ${ok?'':'low'}"><i style="width:${conf}%"></i><s style="left:${thr}%" title="Порог ${thr}%"></s></div>
   </div>`;
 }
-function resultHTML(r){
+function resultHTML(r, ml){
   const thr = status.threshold, ok = r.confidence >= thr, st = STATUS[r.status] || [r.status,'b-ink'];
   const carriers = r.carriers && r.carriers.length
     ? `<div class="card" style="box-shadow:none"><div class="tbl-wrap"><table class="carriers"><thead><tr><th>Перевозчик</th><th class="t-right">Надёжность</th><th class="t-right">Цена</th></tr></thead><tbody>
         ${r.carriers.map((c,i)=>`<tr><td>${esc(c.name)}${i===0?'<span class="rec">Рекомендован</span>':''}</td><td class="t-right num">${Math.round(c.reliability*100)}%</td><td class="t-right num"><b>${money(c.price)}</b></td></tr>`).join('')}
       </tbody></table></div></div>`
     : `<div class="note warn">${ICON('alert')}<div><b>${ok ? 'Маршрут вне справочника.' : 'Передано менеджеру.'}</b> ${esc(r.reason || 'Перевозчика подберёт менеджер.')}</div></div>`;
-  return `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${modeBadge(r.agent_mode)}${pill(st[1], st[0])}</div></div>
-    <div class="card-b stack">${fieldsHTML(r)}${meterHTML(r.confidence, thr)}${carriers}</div>`;
+  const hint = ml && ml.intent !== 'request' && ml.intent_conf >= .6
+    ? `<div class="note">${ICON('info')}<div><b>ML: похоже, это не заявка, а «${esc(ml.intent_label)}».</b> С таким вопросом лучше обратиться к агенту поддержки — кнопка «Спросить агента».</div></div>` : '';
+  return `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${r.urgent ? urgentPill() : ''}${modeBadge(r.agent_mode)}${pill(st[1], st[0])}</div></div>
+    <div class="card-b stack">${hint}${fieldsHTML(r)}${meterHTML(r.confidence, thr)}${carriers}</div>`;
 }
+const urgentPill = () => `<span class="pill b-bad" title="Срочность определил ML-классификатор">Срочно</span>`;
 function emptyResult(){
   $('agent-out').innerHTML = `<div class="card-h"><h2 class="card-title">Результат разбора</h2></div>
     <div class="empty">${ICON('sparkle')}<b>Здесь появится разобранная заявка</b><span>${status.agent === 'llm' ? 'Заявку разберёт модель ' + esc(modelName(status.model)) + '.' : 'Ключ LLM не задан — сработает разбор на правилах.'}</span></div>`;
@@ -750,7 +755,7 @@ async function loadClient(){
   const list = await api('/api/requests');
   $('my-list').innerHTML = list.length ? `<div class="tbl-wrap"><table><thead><tr><th>№</th><th>Маршрут</th><th class="t-right">Вес</th><th>Срок</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r => {
     const st = STATUS[r.status] || [r.status,'b-ink'];
-    return `<tr><td class="mono">#${r.id}</td><td>${esc(r.origin||'—')} → ${esc(r.destination||'—')}</td><td class="t-right num">${r.weight_t!=null?wtxt(r.weight_t):'—'}</td><td class="num">${esc(fdate(r.date, r.deadline) || '—')}</td><td>${pill(st[1], st[0])}</td><td class="t-right"><button type="button" class="btn btn-sm btn-ghost" data-open-chat="Где заявка № ${r.id}?" data-send="1" aria-label="Спросить агента о заявке ${r.id}">Спросить</button></td></tr>`;
+    return `<tr><td class="mono">#${r.id}</td><td>${esc(r.origin||'—')} → ${esc(r.destination||'—')}</td><td class="t-right num">${r.weight_t!=null?wtxt(r.weight_t):'—'}</td><td class="num">${esc(fdate(r.date, r.deadline) || '—')}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${pill(st[1], st[0])}${r.urgent ? urgentPill() : ''}</span></td><td class="t-right"><button type="button" class="btn btn-sm btn-ghost" data-open-chat="Где заявка № ${r.id}?" data-send="1" aria-label="Спросить агента о заявке ${r.id}">Спросить</button></td></tr>`;
   }).join('')}</tbody></table></div>` : `<div class="empty">${ICON('inbox')}<b>Заявок пока нет</b><span>Отправьте первую заявку агенту.</span></div>`;
 }
 async function sendRequest(){
@@ -765,7 +770,7 @@ async function sendRequest(){
   try {
     const r = await api('/api/requests', {body:{text}});
     clearInterval(tick); lis.forEach(l => l.classList.add('on')); await wait(200);
-    out.innerHTML = resultHTML(r.request);
+    out.innerHTML = resultHTML(r.request, r.ml);
     me.company = r.company; renderQuota(r.company); loadClient(); refreshQueueBadge();
   } catch (e) {
     clearInterval(tick); emptyResult();
@@ -786,7 +791,8 @@ $('chat-form').addEventListener('submit', async e => {
     const r = await api('/api/support', {body:{message:q, history:chatHistory}});
     const tools = r.tools.length ? `<div class="tools">${r.tools.map(t => `<code>${esc(t.name)}(${esc(Object.values(t.input||{}).join(', '))})</code>`).join('')}</div>` : '';
     const head = r.mode.startsWith('llm:') ? 'АГЕНТ ПОДДЕРЖКИ · ИИ' : 'АГЕНТ ПОДДЕРЖКИ · ПРАВИЛА';
-    pending.innerHTML = `<b>${head}${r.escalated ? ' · ПЕРЕДАНО МЕНЕДЖЕРУ' : ''}</b>${esc(r.reply)}${tools}`;
+    const topic = r.ml ? `<div class="topic">Тема (ML): ${esc(r.ml.intent_label)} · ${Math.round(r.ml.intent_conf * 100)}%${r.ml.urgent ? ' · срочно' : ''}</div>` : '';
+    pending.innerHTML = `<b>${head}${r.escalated ? ' · ПЕРЕДАНО МЕНЕДЖЕРУ' : ''}</b>${esc(r.reply)}${tools}${topic}`;
     chatHistory.push({role:'user', content:q}, {role:'assistant', content:r.reply});
     chatHistory = chatHistory.slice(-10);
   } catch (err) { pending.innerHTML = `<b>ОШИБКА</b>${esc(err.message)}`; }
@@ -837,7 +843,7 @@ function renderManager(){
   const q = queueData, thr = status.threshold;
   $('q-title').textContent = `На проверке · ${q.length}`; $('q-thr').textContent = `порог ${thr}%`;
   if (!q.find(r => r.id === selected)) selected = q[0]?.id ?? null;
-  $('queue').innerHTML = q.length ? q.map(r => `<button type="button" class="qitem" data-id="${r.id}" aria-pressed="${r.id===selected}"><span style="min-width:0"><span class="id mono">#${r.id}</span><span class="why">${esc(r.reason||'')}</span></span>${pill('b-warn num', r.confidence + '%')}</button>`).join('')
+  $('queue').innerHTML = q.length ? q.map(r => `<button type="button" class="qitem" data-id="${r.id}" aria-pressed="${r.id===selected}"><span style="min-width:0"><span class="id mono">#${r.id}</span>${r.urgent ? ' ' + urgentPill() : ''}<span class="why">${esc(r.reason||'')}</span></span>${pill('b-warn num', r.confidence + '%')}</button>`).join('')
     : `<div class="empty">${ICON('check')}<b>Очередь пуста</b><span>Все заявки обработаны.</span></div>`;
   const r = q.find(x => x.id === selected), box = $('q-detail');
   if (!r){ box.innerHTML = `<div class="empty">${ICON('check-list')}<b>Нечего проверять</b><span>Когда агент не уверен, заявка появится здесь.</span></div>`; return; }
@@ -848,7 +854,7 @@ function renderManager(){
     </tbody></table></div></div>
     <div class="note warn">${ICON('alert')}<div><b>Причина:</b> ${esc(r.reason||'')}. Заполните пустые поля и подтвердите заявку.</div></div>
     <p class="err" id="m-err" hidden></p>`;
-  box.innerHTML = `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${modeBadge(r.agent_mode)}${pill('b-warn num', 'уверенность ' + r.confidence + '%')}</div></div>
+  box.innerHTML = `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${r.urgent ? urgentPill() : ''}${modeBadge(r.agent_mode)}${pill('b-warn num', 'уверенность ' + r.confidence + '%')}</div></div>
     <div class="card-b stack">${body}</div><div class="card-f"><button type="button" class="btn btn-secondary" data-act="return">Вернуть клиенту</button><button type="button" class="btn" data-act="confirm">Подтвердить заявку</button></div>`;
 }
 $('queue').addEventListener('click', e => { const b = e.target.closest('.qitem'); if (!b) return; selected = +b.dataset.id; renderManager(); });

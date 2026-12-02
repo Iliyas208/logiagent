@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import billing, config, db
+from . import billing, config, db, ml
 from .agents import intake, support
 from .agents.geo import rank_carriers
 from .db import AuthToken, Carrier, Company, LogEntry, Request, User
@@ -103,7 +103,7 @@ def request_out(r: Request) -> dict:
             "date": r.date, "deadline": r.deadline, "vehicle": r.vehicle, "vehicle_guess": r.vehicle_guess,
             "address": r.address, "cargo": r.cargo, "confidence": r.confidence, "status": r.status,
             "reason": r.reason, "agent_mode": r.agent_mode, "carriers": r.carriers, "km": r.km, "eta": r.eta,
-            "kind": r.kind, "doc": r.doc, "created_at": r.created_at.isoformat(timespec="minutes")}
+            "kind": r.kind, "doc": r.doc, "urgent": r.urgent, "created_at": r.created_at.isoformat(timespec="minutes")}
 
 
 class RequestIn(BaseModel):
@@ -117,20 +117,24 @@ def create_request(body: RequestIn, user: User = Depends(role("client")), s: Ses
     if company.used >= limit:
         raise HTTPException(402, f"Лимит тарифа {config.PLANS[company.plan]['name']} исчерпан ({limit} заявок). Руководитель компании может сменить тариф.")
     result = intake.process(body.text, s.scalars(select(Carrier)).all())
+    topic = ml.classify(body.text)
     f = result["fields"]
     r = Request(company_id=company.id, created_by=user.id, text=body.text, origin=f["origin"],
                 destination=f["destination"], weight_t=f["weight_t"], date=f["date"], deadline=f["deadline"],
                 vehicle=f["vehicle"], vehicle_guess=result["vehicle_guess"], address=f["address"], cargo=f["cargo"],
                 confidence=result["confidence"], status=result["status"], reason=result["reason"],
-                agent_mode=result["mode"], carriers=result["carriers"], km=result["km"])
+                agent_mode=result["mode"], carriers=result["carriers"], km=result["km"],
+                urgent=bool(topic and topic["urgent"]))
     s.add(r)
     s.flush()
     company.used += 1
     action = f"Создана заявка № {r.id}" if r.status == "auto" else f"Заявка № {r.id} передана менеджеру: {r.reason}"
+    if r.urgent:
+        action += " · срочно (ML)"
     s.add(LogEntry(company_id=company.id, agent="Агент заявок", action=action[:300], confidence=r.confidence,
                    result="auto" if r.status == "auto" else "manual"))
     s.commit()
-    return {"request": request_out(r), "missing": result["missing"], "company": company_out(company)}
+    return {"request": request_out(r), "missing": result["missing"], "ml": topic, "company": company_out(company)}
 
 
 @app.get("/api/requests")
@@ -145,7 +149,7 @@ def list_requests(user: User = Depends(current_user), s: Session = Depends(db.ge
 
 @app.get("/api/queue")
 def queue(user: User = Depends(role("manager")), s: Session = Depends(db.get_session)):
-    rows = s.scalars(select(Request).where(Request.company_id == user.company_id, Request.status == "review").order_by(Request.id))
+    rows = s.scalars(select(Request).where(Request.company_id == user.company_id, Request.status == "review").order_by(Request.urgent.desc(), Request.id))
     return [request_out(r) for r in rows]
 
 
@@ -203,10 +207,16 @@ def support_chat(body: SupportIn, user: User = Depends(role("client")), s: Sessi
         s.add(LogEntry(company_id=user.company_id, agent="Агент поддержки", result="manual",
                        action=f"Вопрос передан менеджеру: {reason}"[:300]))
 
+    topic = ml.classify(body.message)
     result = support.answer(body.message, body.history, requests, escalate)
-    if not result["escalated"]:
+    if topic and topic["intent"] == "complaint" and topic["intent_conf"] >= ml.COMPLAINT_ESCALATE and not result["escalated"]:
+        escalate(f"жалоба клиента (ML, {topic['intent_conf']:.0%})")
+        result["escalated"] = True
+    elif not result["escalated"]:
+        label = f" · тема: {topic['intent_label']}" if topic else ""
         s.add(LogEntry(company_id=user.company_id, agent="Агент поддержки", result="auto",
-                       confidence=result["confidence"], action=f"Ответ на вопрос «{body.message[:60]}»"))
+                       confidence=result["confidence"], action=f"Ответ на вопрос «{body.message[:60]}»{label}"[:300]))
+    result["ml"] = topic
     s.commit()
     return result
 
@@ -320,4 +330,5 @@ def reset(user: User = Depends(role("owner"))):
 
 @app.get("/")
 def index():
-    return FileResponse(config.FRONTEND_DIR / "index.html")
+    # no-cache: the browser revalidates, so a redeployed page is never served stale
+    return FileResponse(config.FRONTEND_DIR / "index.html", headers={"Cache-Control": "no-cache"})

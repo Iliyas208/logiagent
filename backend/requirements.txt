@@ -5,6 +5,8 @@ anthropic==2.14.0
 stripe==17.1.0
 python-dotenv==1.2.4
 psycopg[binary]==3.3.9
+scikit-learn==1.9.1
+joblib==1.6.0
 pydantic==2.14.4
 # tests
 pytest==9.2.0

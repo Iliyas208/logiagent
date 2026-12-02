@@ -3,7 +3,7 @@ import hashlib
 import os
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, select, text
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, false, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from . import config
@@ -71,6 +71,7 @@ class Request(Base):
     eta: Mapped[str | None] = mapped_column(String(100), nullable=True)
     kind: Mapped[str] = mapped_column(String(20), default="request")   # request | doc
     doc: Mapped[dict | None] = mapped_column(JSON, nullable=True)        # waybill fields for kind=doc
+    urgent: Mapped[bool] = mapped_column(default=False, server_default=false())  # set by the ML urgency model
 
 
 class LogEntry(Base):
@@ -108,11 +109,21 @@ def init(url: str | None = None):
     _engine = create_engine(url, **kwargs)
     _Session = sessionmaker(_engine, expire_on_commit=False)
     Base.metadata.create_all(_engine)
+    add_missing_columns(_engine)
     with _Session() as s:
         if not s.scalar(select(Company).limit(1)):
             seed(s)
             s.commit()
             sync_sequences(s)
+
+
+def add_missing_columns(engine):
+    """Tiny migration: add columns introduced after a database was created (create_all skips existing tables)."""
+    existing = {c["name"] for c in inspect(engine).get_columns("requests")}
+    if "urgent" not in existing:
+        default = "false" if engine.dialect.name == "postgresql" else "0"
+        with engine.begin() as conn:
+            conn.execute(text(f"ALTER TABLE requests ADD COLUMN urgent BOOLEAN NOT NULL DEFAULT {default}"))
 
 
 def sync_sequences(s: Session):
@@ -164,7 +175,7 @@ def seed(s: Session):
         Request(id=1042, status="transit", confidence=93, eta="завтра до 18:00", origin="Алматы", destination="Астана",
                 weight_t=12, date="2026-11-20", deadline=True, vehicle="Тентованная фура, 20 т",
                 address="ул. Кабанбай батыра, 12", text="12 т стройматериалов из Алматы в Астану", **common),
-        Request(id=1051, status="review", confidence=54, reason="Не указана дата доставки",
+        Request(id=1051, status="review", confidence=54, reason="Не указана дата доставки", urgent=True,
                 text="Перевезти 8 тонн муки из Шымкента в Караганду, срочно.", origin="Шымкент",
                 destination="Караганда", weight_t=8, vehicle="Среднетоннажный, 10 т", vehicle_guess=True, **common),
         Request(id=1055, status="review", confidence=68, reason="Неоднозначный адрес выгрузки",
