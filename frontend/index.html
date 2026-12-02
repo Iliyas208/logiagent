@@ -363,6 +363,85 @@ td input{height:32px!important}
   .chat-fab{width:48px;height:48px;padding:0;justify-content:center;border-radius:24px}
   .kpi .val{font-size:22px}
 }
+/* ---------- Motion ----------
+   One orchestrated moment (the live agent demo in the hero); everywhere else motion only
+   explains change: views slide in, data rows arrive in order, bars and numbers grow to their value. */
+:root{--out:cubic-bezier(.16,1,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes flashIn{0%{background:var(--brand-soft);color:var(--brand-ink)}100%{background:transparent}}
+@keyframes wordUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes bounce{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px var(--ok-soft)}50%{box-shadow:0 0 0 6px var(--ok-soft)}}
+@keyframes routeRun{from{stroke-dashoffset:1700}to{stroke-dashoffset:0}}
+@keyframes blink{50%{opacity:0}}
+.m-rise{animation:rise .55s var(--out) both;animation-delay:var(--d,0s)}
+.m-pop{animation:pop .45s var(--out) both;animation-delay:var(--d,0s)}
+.btn{transition:background .15s,border-color .15s,opacity .15s,transform .12s}
+.btn:active{transform:scale(.97)}
+.meter>i{transition:width .9s var(--out)}
+.kpi .bar i{transition:width 1.1s var(--out) .1s}
+.agent .dot{animation:pulse 2.6s ease-in-out infinite}
+.agent.rules .dot{animation:none}
+.msg{animation:msgIn .35s var(--out) both}
+.dots3{display:inline-flex;gap:4px;padding:4px 0}
+.dots3 i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce 1.1s infinite}
+.dots3 i:nth-child(2){animation-delay:.15s}.dots3 i:nth-child(3){animation-delay:.3s}
+.chat-fab:not([hidden]){animation:pop .45s var(--out) both}
+.steps li.on::before{animation:pop .4s var(--out) both}
+.success .tick{animation:pop .5s var(--out) both}
+.success .tick svg{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .6s var(--out) .25s forwards}
+/* sidebar: one highlight that slides to the active section */
+.nav{position:relative}
+.nav a{position:relative;z-index:1;transition:color .2s}
+.nav a[aria-current="page"]{background:transparent}
+.nav-ind{position:absolute;left:0;top:0;border-radius:7px;background:var(--hover);z-index:0;opacity:0;pointer-events:none;transition:transform .4s var(--out),width .4s var(--out),height .4s var(--out),opacity .2s}
+/* views enter */
+section:not([hidden])>.page>*{animation:rise .55s var(--out) both}
+section:not([hidden])>.page>:nth-child(2){animation-delay:.06s}
+section:not([hidden])>.page>:nth-child(3){animation-delay:.12s}
+section:not([hidden])>.page>:nth-child(4){animation-delay:.18s}
+section:not([hidden])>.page>:nth-child(5){animation-delay:.24s}
+section:not([hidden]) .grid2>:nth-child(2),section:not([hidden]) .grid-qd>:nth-child(2){animation:rise .6s var(--out) .12s both}
+section:not([hidden]) .plans>.card{animation:rise .6s var(--out) both}
+section:not([hidden]) .plans>.card:nth-child(2){animation-delay:.08s}
+section:not([hidden]) .plans>.card:nth-child(3){animation-delay:.16s}
+section:not([hidden]) .auth>*{animation:rise .55s var(--out) both}
+section:not([hidden]) .auth>:nth-child(2){animation-delay:.05s}
+section:not([hidden]) .auth>:nth-child(3){animation-delay:.1s}
+section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
+/* hero */
+.hero{position:relative;overflow:hidden}
+.hero>.wrap{position:relative;z-index:1}
+.hero::before{content:"";position:absolute;width:720px;height:720px;right:-160px;top:-180px;border-radius:50%;background:radial-gradient(closest-side,var(--brand-soft),transparent);z-index:0;pointer-events:none}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 42%,#000 70%);mask-image:linear-gradient(90deg,transparent 0,transparent 42%,#000 70%)}
+@media (max-width:960px){.hero-bg{-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 45%,#000 75%);mask-image:linear-gradient(180deg,transparent 0,transparent 45%,#000 75%)}}
+.hero-bg path{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 8}
+.hero-bg path.live{stroke:var(--brand);stroke-width:1.8;stroke-dasharray:90 1610;stroke-linecap:round;animation:routeRun 7s linear infinite}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.hero h1 .w>span{display:inline-block;animation:wordUp .9s var(--out) both;animation-delay:calc(var(--i) * 45ms)}
+.hero .lead{animation:rise .8s var(--out) .35s both}
+.hero .row{animation:rise .8s var(--out) .45s both}
+.hero .facts span{animation:rise .7s var(--out) both}
+.hero .facts span:nth-child(1){animation-delay:.55s}.hero .facts span:nth-child(2){animation-delay:.62s}.hero .facts span:nth-child(3){animation-delay:.69s}
+.preview{animation:rise 1s var(--out) .25s both}
+.preview .dl dd{transition:color .3s}
+.preview .dl dd.pending{color:var(--faint)}
+.preview .dl dd.just{animation:flashIn 1.1s ease-out}
+.preview .inmsg p{min-height:4.6em}
+.pv-caret{display:inline-block;width:2px;height:1em;margin-left:1px;vertical-align:-.12em;background:var(--brand);animation:blink 1s steps(1) infinite}
+#pv-pill.m-pop{animation-duration:.5s}
+/* scroll reveal on the landing: plays just before a block enters the screen; at rest everything is visible */
+.reveal-on .rv-item{animation:rise .7s var(--out) both;animation-delay:var(--d,0s)}
+.steps-row{position:relative}
+.steps-row::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,var(--brand),transparent 80%);transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--out) .2s}
+.steps-row.reveal-on::after,.steps-row.reveal-done::after{transform:none}
+.feature{transition:transform .25s var(--out),box-shadow .25s,border-color .25s}
+.feature:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--line-2)}
+.feature .ico{transition:transform .35s var(--out),color .2s}
+.feature:hover .ico{transform:rotate(-8deg) scale(1.08);color:var(--brand-ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -389,6 +468,7 @@ td input{height:32px!important}
   <div class="shell-in">
     <a class="logo" href="#home" aria-label="LogiAgent, на главную"><span class="logo-mark"><svg class="i"><use href="#i-truck"/></svg></span>LogiAgent</a>
     <nav class="nav" aria-label="Разделы">
+      <span class="nav-ind" id="nav-ind" aria-hidden="true"></span>
       <div class="nav-label">Рабочее место</div>
       <a href="#client" data-nav="client" data-roles="client"><svg class="i"><use href="#i-inbox"/></svg>Заявки</a>
       <a href="#manager" data-nav="manager" data-roles="manager"><svg class="i"><use href="#i-check-list"/></svg>Очередь проверки<span class="count num" id="nav-queue" hidden></span></a>
@@ -422,9 +502,17 @@ td input{height:32px!important}
 <!-- ============ Главная ============ -->
 <section id="view-home" hidden>
   <div class="hero">
+    <svg class="hero-bg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-60 500 C 200 430, 380 540, 640 380 S 990 150, 1270 110"/>
+      <path d="M-60 210 C 230 260, 430 120, 720 200 S 1010 390, 1270 330"/>
+      <path d="M-60 360 C 300 380, 520 300, 800 470 S 1100 560, 1270 520"/>
+      <path class="live" d="M-60 500 C 200 430, 380 540, 640 380 S 990 150, 1270 110"/>
+      <path class="live" style="animation-delay:-2.5s;animation-duration:9s" d="M-60 210 C 230 260, 430 120, 720 200 S 1010 390, 1270 330"/>
+      <path class="live" style="animation-delay:-5s;animation-duration:8s" d="M-60 360 C 300 380, 520 300, 800 470 S 1100 560, 1270 520"/>
+    </svg>
     <div class="wrap hero-grid">
       <div>
-        <h1>Заявки на перевозку разбираются сами. <span class="soft">Сложное получает менеджер.</span></h1>
+        <h1 id="hero-h1">Заявки на перевозку разбираются сами. <span class="soft">Сложное получает менеджер.</span></h1>
         <p class="lead">LogiAgent читает заявку, написанную обычным текстом, подбирает перевозчика и отвечает клиенту о статусе груза. Если агент не уверен, он не угадывает, а передаёт задачу человеку.</p>
         <div class="row">
           <a class="btn btn-lg" href="#client">Открыть демо<svg class="i"><use href="#i-arrow"/></svg></a>
@@ -437,19 +525,19 @@ td input{height:32px!important}
         </div>
       </div>
       <div class="preview" aria-label="Пример работы агента заявок">
-        <div class="preview-h"><span>Пример: заявка клиента</span><span class="pill b-ok">Создана автоматически</span></div>
+        <div class="preview-h"><span>Пример: заявка клиента</span><span class="pill b-ok" id="pv-pill">Создана автоматически</span></div>
         <div class="preview-b">
-          <div class="inmsg"><span class="avatar">СТ</span><p>Нужно отправить 12 тонн стройматериалов из Алматы в Астану до 25 ноября, фура с тентом. Выгрузка на Кабанбай батыра, 12.</p></div>
+          <div class="inmsg"><span class="avatar">СТ</span><p id="pv-msg">Нужно отправить 12 тонн стройматериалов из Алматы в Астану до 25 ноября, фура с тентом. Выгрузка на Кабанбай батыра, 12.</p></div>
           <dl class="dl">
-            <dt>Маршрут</dt><dd>Алматы → Астана <span class="muted num">· 1 186 км</span></dd>
-            <dt>Вес</dt><dd class="num">12 т</dd>
-            <dt>Срок</dt><dd class="num">до 25.11</dd>
-            <dt>Машина</dt><dd>Тентованная фура, 20 т</dd>
-            <dt>Перевозчик</dt><dd>ТОО «Қазына Транс» <span class="muted num">· 391 000 тг</span></dd>
+            <dt>Маршрут</dt><dd data-pv="0">Алматы → Астана <span class="muted num">· 1 186 км</span></dd>
+            <dt>Вес</dt><dd class="num" data-pv="1">12 т</dd>
+            <dt>Срок</dt><dd class="num" data-pv="2">до 25.11</dd>
+            <dt>Машина</dt><dd data-pv="3">Тентованная фура, 20 т</dd>
+            <dt>Перевозчик</dt><dd data-pv="4">ТОО «Қазына Транс» <span class="muted num">· 391 000 тг</span></dd>
           </dl>
           <div class="stack" style="gap:8px">
-            <div class="meter-row"><span class="muted">Уверенность агента</span><b class="num">95%</b></div>
-            <div class="meter"><i style="width:95%"></i><s style="left:80%" title="Порог 80%"></s></div>
+            <div class="meter-row"><span class="muted">Уверенность агента</span><b class="num" id="pv-conf">95%</b></div>
+            <div class="meter"><i style="width:95%" id="pv-meter"></i><s style="left:80%" title="Порог 80%"></s></div>
           </div>
         </div>
       </div>
@@ -458,24 +546,24 @@ td input{height:32px!important}
 
   <div class="section">
     <div class="wrap">
-      <h2>Как это работает</h2>
-      <p class="intro">Агенты берут на себя рутину, а решения в спорных случаях остаются за людьми.</p>
+      <h2 class="rv-item">Как это работает</h2>
+      <p class="intro rv-item" style="--d:.06s">Агенты берут на себя рутину, а решения в спорных случаях остаются за людьми.</p>
       <div class="steps-row">
-        <div class="step"><span class="n">ШАГ 1</span><h3>Клиент пишет как удобно</h3><p>Заявка приходит обычным текстом, без форм и таблиц.</p></div>
-        <div class="step"><span class="n">ШАГ 2</span><h3>Агент разбирает и проверяет</h3><p>Модель находит маршрут, вес, срок и тип машины, система подбирает перевозчика.</p></div>
-        <div class="step"><span class="n">ШАГ 3</span><h3>Сложное — менеджеру</h3><p>Если уверенность ниже порога, заявка уходит в очередь проверки с причиной.</p></div>
+        <div class="step rv-item" style="--d:.15s"><span class="n">ШАГ 1</span><h3>Клиент пишет как удобно</h3><p>Заявка приходит обычным текстом, без форм и таблиц.</p></div>
+        <div class="step rv-item" style="--d:.3s"><span class="n">ШАГ 2</span><h3>Агент разбирает и проверяет</h3><p>Модель находит маршрут, вес, срок и тип машины, система подбирает перевозчика.</p></div>
+        <div class="step rv-item" style="--d:.45s"><span class="n">ШАГ 3</span><h3>Сложное — менеджеру</h3><p>Если уверенность ниже порога, заявка уходит в очередь проверки с причиной.</p></div>
       </div>
     </div>
   </div>
 
   <div class="section">
     <div class="wrap">
-      <h2>Что внутри</h2>
-      <p class="intro">Два ИИ-агента на языковой модели и ML-классификатор. Все решения пишутся в общий журнал.</p>
+      <h2 class="rv-item">Что внутри</h2>
+      <p class="intro rv-item" style="--d:.06s">Два ИИ-агента на языковой модели и ML-классификатор. Все решения пишутся в общий журнал.</p>
       <div class="cols3">
-        <div class="card feature"><div class="ico"><svg class="i"><use href="#i-inbox"/></svg></div><h3>Агент заявок</h3><p>Превращает текст клиента в заявку со всеми полями и оценивает, можно ли отдать её перевозчику без уточнений.</p></div>
-        <div class="card feature"><div class="ico"><svg class="i"><use href="#i-chat"/></svg></div><h3>Агент поддержки</h3><p>Отвечает клиенту о статусе груза, сам вызывает нужные инструменты и передаёт сложные вопросы менеджеру.</p></div>
-        <div class="card feature"><div class="ico"><svg class="i"><use href="#i-sparkle"/></svg></div><h3>ML-классификатор</h3><p>Определяет тему и срочность каждого сообщения: срочные заявки поднимаются в очереди, жалобы сразу уходят менеджеру.</p></div>
+        <div class="card feature rv-item" style="--d:0.20s"><div class="ico"><svg class="i"><use href="#i-inbox"/></svg></div><h3>Агент заявок</h3><p>Превращает текст клиента в заявку со всеми полями и оценивает, можно ли отдать её перевозчику без уточнений.</p></div>
+        <div class="card feature rv-item" style="--d:0.30s"><div class="ico"><svg class="i"><use href="#i-chat"/></svg></div><h3>Агент поддержки</h3><p>Отвечает клиенту о статусе груза, сам вызывает нужные инструменты и передаёт сложные вопросы менеджеру.</p></div>
+        <div class="card feature rv-item" style="--d:0.40s"><div class="ico"><svg class="i"><use href="#i-sparkle"/></svg></div><h3>ML-классификатор</h3><p>Определяет тему и срочность каждого сообщения: срочные заявки поднимаются в очереди, жалобы сразу уходят менеджеру.</p></div>
       </div>
     </div>
   </div>
@@ -654,6 +742,106 @@ const pill = (cls, text) => `<span class="pill ${cls}">${text}</span>`;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 
+/* ---------- motion helpers ---------- */
+const motion = !reduce;
+function replay(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function stagger(root, sel, step = 40, base = 0, max = 14){
+  if (!motion || !root) return;
+  [...root.querySelectorAll(sel)].slice(0, max).forEach((el, i) => { el.style.setProperty('--d', (base + i * step) + 'ms'); replay(el, 'm-rise'); });
+}
+function fillBars(root){
+  root.querySelectorAll('[data-w]').forEach(b => {
+    const w = b.dataset.w + '%';
+    if (!motion){ b.style.width = w; return; }
+    b.style.transition = 'none'; b.style.width = '0'; void b.offsetWidth; b.style.transition = '';
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = w; }));
+  });
+}
+function countUp(root){
+  root.querySelectorAll('[data-count]').forEach(n => {
+    const to = +n.dataset.count, suf = n.dataset.suffix || '';
+    const out = v => n.textContent = Math.round(v).toLocaleString('ru-RU') + suf;
+    if (!motion){ out(to); return; }
+    const t0 = performance.now(), dur = 900;
+    const tick = now => { const p = Math.min(1, (now - t0) / dur); out(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+    out(0); requestAnimationFrame(tick);
+  });
+}
+function moveInd(){
+  const ind = $('nav-ind'), a = document.querySelector('.nav a[aria-current="page"]');
+  if (!ind) return;
+  if (!a || a.hidden || !document.body.classList.contains('is-app')){ ind.style.opacity = '0'; return; }
+  const first = ind.style.opacity !== '1';
+  if (first) ind.style.transition = 'none';
+  ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px';
+  ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`; ind.style.opacity = '1';
+  if (first){ void ind.offsetWidth; ind.style.transition = ''; }
+}
+addEventListener('resize', moveInd);
+
+/* hero headline: words rise one by one */
+(() => {
+  const h = $('hero-h1'); let i = 0;
+  const nodes = [...h.childNodes]; h.textContent = '';
+  nodes.forEach(n => {
+    const cls = n.nodeType === 1 ? n.className : '';
+    n.textContent.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)){ h.append(document.createTextNode(part)); return; }
+      const w = document.createElement('span'), inner = document.createElement('span');
+      w.className = 'w'; inner.textContent = part; inner.style.setProperty('--i', i++);
+      if (cls) inner.className = cls;
+      w.append(inner); h.append(w);
+    });
+  });
+})();
+
+/* hero preview: the agent parses a message on a loop */
+const PV_MSG = $('pv-msg').textContent;
+const PV_ROWS = [...document.querySelectorAll('[data-pv]')].map(d => d.innerHTML);
+let pvTimers = [], pvOn = false;
+function pvLater(fn, ms){ pvTimers.push(setTimeout(fn, ms)); }
+function pvStop(){ pvTimers.forEach(clearTimeout); pvTimers = []; pvOn = false; }
+function pvRun(){
+  if (!motion || pvOn || $('view-home').hidden || document.hidden) return;
+  pvOn = true;
+  const pill = $('pv-pill'), msg = $('pv-msg'), conf = $('pv-conf'), meter = $('pv-meter');
+  const dds = [...document.querySelectorAll('[data-pv]')];
+  pill.className = 'pill b-ink'; pill.textContent = 'Агент читает…';
+  dds.forEach(d => { d.textContent = '—'; d.classList.add('pending'); d.classList.remove('just'); });
+  conf.textContent = '0%'; meter.style.transition = 'none'; meter.style.width = '0'; void meter.offsetWidth; meter.style.transition = '';
+  msg.innerHTML = '<span class="pv-caret"></span>';
+  const caret = msg.firstChild, txt = document.createTextNode(''); msg.insertBefore(txt, caret);
+  let k = 0;
+  const type = () => { txt.data = PV_MSG.slice(0, ++k); if (k < PV_MSG.length) pvLater(type, 16); else { caret.remove(); fill(0); } };
+  const fill = j => {
+    if (j === 0){ pill.textContent = 'Разбираю поля…'; }
+    if (j < dds.length){ const d = dds[j]; d.innerHTML = PV_ROWS[j]; d.classList.remove('pending'); replay(d, 'just'); pvLater(() => fill(j + 1), 360); return; }
+    meter.style.width = '95%';
+    const t0 = performance.now();
+    const tick = now => { const p = Math.min(1, (now - t0) / 900); conf.textContent = Math.round(95 * (1 - Math.pow(1 - p, 3))) + '%'; if (p < 1 && pvOn) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    pvLater(() => { pill.className = 'pill b-ok'; pill.textContent = 'Создана автоматически'; replay(pill, 'm-pop'); }, 950);
+    pvLater(() => { pvOn = false; pvRun(); }, 5200);
+  };
+  pvLater(type, 700);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pvStop(); else pvRun(); });
+
+/* landing blocks rise just before they scroll into view; whatever is on screen at load stays put */
+(() => {
+  if (!motion || !('IntersectionObserver' in window)) return;
+  const t0 = performance.now();
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    const el = en.target;
+    if (performance.now() - t0 < 400 && en.boundingClientRect.top < innerHeight) el.classList.add('reveal-done');
+    else el.classList.add('reveal-on');
+    io.unobserve(el);
+  }), {rootMargin: '0px 0px 20% 0px'});
+  document.querySelectorAll('#view-home .section .wrap, #view-home .steps-row').forEach(el => io.observe(el));
+})();
+
 let token = null, me = null, status = {threshold:80}, chatHistory = [];
 try { token = localStorage.getItem('logiagent-token'); } catch (e) {}
 const setToken = t => { token = t; try { t ? localStorage.setItem('logiagent-token', t) : localStorage.removeItem('logiagent-token'); } catch (e) {} };
@@ -729,7 +917,7 @@ function meterHTML(conf, thr){
   const ok = conf >= thr;
   return `<div class="stack" style="gap:8px">
     <div class="meter-row"><span class="muted">Уверенность агента</span><span><b class="num" style="color:var(--${ok?'ok':'warn'})">${conf}%</b> <span class="muted num">/ порог ${thr}%</span></span></div>
-    <div class="meter ${ok?'':'low'}"><i style="width:${conf}%"></i><s style="left:${thr}%" title="Порог ${thr}%"></s></div>
+    <div class="meter ${ok?'':'low'}"><i data-w="${conf}"></i><s style="left:${thr}%" title="Порог ${thr}%"></s></div>
   </div>`;
 }
 function resultHTML(r, ml){
@@ -757,6 +945,7 @@ async function loadClient(){
     const st = STATUS[r.status] || [r.status,'b-ink'];
     return `<tr><td class="mono">#${r.id}</td><td>${esc(r.origin||'—')} → ${esc(r.destination||'—')}</td><td class="t-right num">${r.weight_t!=null?wtxt(r.weight_t):'—'}</td><td class="num">${esc(fdate(r.date, r.deadline) || '—')}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${pill(st[1], st[0])}${r.urgent ? urgentPill() : ''}</span></td><td class="t-right"><button type="button" class="btn btn-sm btn-ghost" data-open-chat="Где заявка № ${r.id}?" data-send="1" aria-label="Спросить агента о заявке ${r.id}">Спросить</button></td></tr>`;
   }).join('')}</tbody></table></div>` : `<div class="empty">${ICON('inbox')}<b>Заявок пока нет</b><span>Отправьте первую заявку агенту.</span></div>`;
+  stagger($('my-list'), 'tbody tr', 30, 150);
 }
 async function sendRequest(){
   const text = $('req-text').value.trim(), err = $('req-err'); err.hidden = true;
@@ -771,6 +960,7 @@ async function sendRequest(){
     const r = await api('/api/requests', {body:{text}});
     clearInterval(tick); lis.forEach(l => l.classList.add('on')); await wait(200);
     out.innerHTML = resultHTML(r.request, r.ml);
+    fillBars(out); stagger(out, '.dl > dt, .dl > dd', 22, 0, 14); stagger(out, '.carriers tbody tr', 70, 250);
     me.company = r.company; renderQuota(r.company); loadClient(); refreshQueueBadge();
   } catch (e) {
     clearInterval(tick); emptyResult();
@@ -786,13 +976,15 @@ $('chat-form').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('chat-in').value.trim(); if (!q) return;
   chatAdd('me', esc(q)); $('chat-in').value = ''; $('chat-send').disabled = true;
-  const pending = chatAdd('bot', '<b>АГЕНТ ПОДДЕРЖКИ</b><span class="muted">Думаю…</span>');
+  const pending = chatAdd('bot', '<b>АГЕНТ ПОДДЕРЖКИ</b><span class="dots3" aria-label="Агент печатает"><i></i><i></i><i></i></span>');
   try {
     const r = await api('/api/support', {body:{message:q, history:chatHistory}});
     const tools = r.tools.length ? `<div class="tools">${r.tools.map(t => `<code>${esc(t.name)}(${esc(Object.values(t.input||{}).join(', '))})</code>`).join('')}</div>` : '';
     const head = r.mode.startsWith('llm:') ? 'АГЕНТ ПОДДЕРЖКИ · ИИ' : 'АГЕНТ ПОДДЕРЖКИ · ПРАВИЛА';
     const topic = r.ml ? `<div class="topic">Тема (ML): ${esc(r.ml.intent_label)} · ${Math.round(r.ml.intent_conf * 100)}%${r.ml.urgent ? ' · срочно' : ''}</div>` : '';
     pending.innerHTML = `<b>${head}${r.escalated ? ' · ПЕРЕДАНО МЕНЕДЖЕРУ' : ''}</b>${esc(r.reply)}${tools}${topic}`;
+    if (motion) pending.querySelectorAll('.tools code').forEach((c, i) => { c.style.setProperty('--d', (120 + i * 120) + 'ms'); replay(c, 'm-pop'); });
+    $('chat-log').scrollTop = 1e6;
     chatHistory.push({role:'user', content:q}, {role:'assistant', content:r.reply});
     chatHistory = chatHistory.slice(-10);
   } catch (err) { pending.innerHTML = `<b>ОШИБКА</b>${esc(err.message)}`; }
@@ -838,6 +1030,7 @@ async function refreshQueueBadge(){
 }
 async function loadManager(){
   await refreshQueueBadge(); renderManager();
+  stagger($('queue'), '.qitem', 50, 120); stagger($('q-detail'), 'tbody tr', 28, 200);
 }
 function renderManager(){
   const q = queueData, thr = status.threshold;
@@ -857,7 +1050,7 @@ function renderManager(){
   box.innerHTML = `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${r.urgent ? urgentPill() : ''}${modeBadge(r.agent_mode)}${pill('b-warn num', 'уверенность ' + r.confidence + '%')}</div></div>
     <div class="card-b stack">${body}</div><div class="card-f"><button type="button" class="btn btn-secondary" data-act="return">Вернуть клиенту</button><button type="button" class="btn" data-act="confirm">Подтвердить заявку</button></div>`;
 }
-$('queue').addEventListener('click', e => { const b = e.target.closest('.qitem'); if (!b) return; selected = +b.dataset.id; renderManager(); });
+$('queue').addEventListener('click', e => { const b = e.target.closest('.qitem'); if (!b) return; selected = +b.dataset.id; renderManager(); stagger($('q-detail'), '.card-b > *, tbody tr', 30); });
 $('q-detail').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const fields = {};
@@ -874,7 +1067,7 @@ async function loadPricing(){
   const c = billing.company, pct = Math.min(100, Math.round(c.used / c.limit * 100));
   $('use-text').textContent = `${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок`;
   $('use-bar').className = 'meter' + (pct >= 90 ? ' low' : '');
-  $('use-bar').firstElementChild.style.width = pct + '%';
+  $('use-bar').firstElementChild.dataset.w = pct; fillBars($('use-bar'));
   $('plans').innerHTML = Object.entries(billing.plans).map(([k,p]) => {
     const cur = k === c.plan, small = !cur && p.limit < c.used;
     return `<div class="card plan ${cur?'current':''}"><div class="card-b">
@@ -957,11 +1150,12 @@ async function loadAdmin(){
   const share = n => m.total ? Math.round(n / m.total * 100) : 0;
   const usePct = Math.min(100, Math.round(c.used / c.limit * 100));
   $('metrics').innerHTML = `
-    <div class="kpi"><div class="lbl">Заявок в базе</div><div class="val num">${m.total}</div><div class="sub">в работе у системы</div></div>
-    <div class="kpi"><div class="lbl">Обработано агентом</div><div class="val num">${share(m.auto)}%</div><div class="sub num">${m.auto} без участия человека</div><div class="bar"><i style="width:${share(m.auto)}%;background:var(--ok)"></i></div></div>
-    <div class="kpi"><div class="lbl">Передано менеджеру</div><div class="val num">${share(m.manual)}%</div><div class="sub num">${m.queue} ждут проверки сейчас</div><div class="bar"><i style="width:${share(m.manual)}%;background:var(--warn)"></i></div></div>
-    <div class="kpi"><div class="lbl">Тариф ${esc(c.plan_name)}</div><div class="val num">${usePct}%</div><div class="sub num">${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок</div><div class="bar"><i style="width:${usePct}%;background:var(--ink-2)"></i></div></div>`;
+    <div class="kpi"><div class="lbl">Заявок в базе</div><div class="val num" data-count="${m.total}">${m.total}</div><div class="sub">в работе у системы</div></div>
+    <div class="kpi"><div class="lbl">Обработано агентом</div><div class="val num" data-count="${share(m.auto)}" data-suffix="%">${share(m.auto)}%</div><div class="sub num">${m.auto} без участия человека</div><div class="bar"><i data-w="${share(m.auto)}" style="background:var(--ok)"></i></div></div>
+    <div class="kpi"><div class="lbl">Передано менеджеру</div><div class="val num" data-count="${share(m.manual)}" data-suffix="%">${share(m.manual)}%</div><div class="sub num">${m.queue} ждут проверки сейчас</div><div class="bar"><i data-w="${share(m.manual)}" style="background:var(--warn)"></i></div></div>
+    <div class="kpi"><div class="lbl">Тариф ${esc(c.plan_name)}</div><div class="val num" data-count="${usePct}" data-suffix="%">${usePct}%</div><div class="sub num">${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок</div><div class="bar"><i data-w="${usePct}" style="background:var(--ink-2)"></i></div></div>`;
   $('log').innerHTML = o.log.map(x=>`<tr><td class="muted num" style="white-space:nowrap">${esc(x.at)}</td><td style="white-space:nowrap;font-weight:500">${esc(x.agent)}</td><td>${esc(x.action)}</td><td class="t-right num" style="color:${x.confidence==null?'var(--faint)':x.confidence>=status.threshold?'var(--ok)':'var(--warn)'}">${x.confidence==null?'—':x.confidence+'%'}</td><td>${x.result==='auto'?pill('b-ok','Авто'):pill('b-ink','Человек')}</td></tr>`).join('');
+  countUp($('metrics')); fillBars($('metrics')); stagger($('log').parentElement, 'tbody tr', 28, 200);
 }
 $('reset').addEventListener('click', async () => {
   const r = await api('/api/admin/reset', {body:{}}); setToken(r.token); await loadMe(); resetChat(); loadAdmin(); refreshQueueBadge();
@@ -978,6 +1172,8 @@ function show(v){
     on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');
   });
   updateFab();
+  requestAnimationFrame(moveInd);
+  if (v === 'home') pvRun(); else pvStop();
 }
 async function route(){
   let v = location.hash.replace('#','');
