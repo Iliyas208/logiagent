@@ -237,6 +237,19 @@ h2.t{font:700 clamp(30px,3.6vw,52px)/1.08 var(--f-display);letter-spacing:-.025e
 .jrow .who{font-weight:500}
 .jrow .act{color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* ---------- ML slide ---------- */
+@keyframes popin{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.mlstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.mlstats .num-card{padding:16px}
+.mlstats .big{font-size:clamp(32px,3.2vw,46px)}
+.mlfeed{padding:18px;display:flex;flex-direction:column;gap:12px;min-height:440px}
+.mlrows{display:flex;flex-direction:column;gap:10px}
+.mlrow{padding:11px 13px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);animation:drop .5s var(--out) both}
+.mlrow p{font-size:14.5px;color:var(--ink-2)}
+.mlrow .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:26px}
+.mlrow .pill{animation:popin .45s var(--out) both}
+.p-red{background:rgba(242,112,107,.16);color:#F58A84}
+
 /* ---------- S9 architecture ---------- */
 .arch{margin-top:30px}
 .arch svg{width:100%;height:auto;display:block;overflow:visible}
@@ -306,7 +319,8 @@ body.flow .brand{position:absolute}
   .parties-row .link .lab{top:50%;transform:translate(-50%,-50%)}
   .calc{grid-template-columns:minmax(0,1fr)}
   .op{padding:2px 0}
-  .kpis,.trust,.money{grid-template-columns:minmax(0,1fr)}
+  .kpis,.trust,.money,.mlstats{grid-template-columns:minmax(0,1fr)}
+  .mlfeed{min-height:0}
   .stops{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:34px}
   .road .track{display:none}
   .jrow{grid-template-columns:92px 1fr auto}
@@ -331,7 +345,7 @@ body.flow .brand{position:absolute}
 <div class="chrome brand"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></svg></i>LogiAgent</div>
 <div class="chrome tools"><button type="button" class="btn-ghost" id="fs">На весь экран <kbd>F</kbd></button></div>
 <nav class="dots" id="dots" aria-label="Слайды"></nav>
-<div class="chrome counter"><b class="num" id="cnt">01 / 12</b><span id="cnt-title"></span></div>
+<div class="chrome counter"><b class="num" id="cnt">01 / 14</b><span id="cnt-title"></span></div>
 <div class="chrome hint">колесо · ↑ ↓ · пробел</div>
 <div class="progress" aria-hidden="true"><i id="prog"></i></div>
 
@@ -341,7 +355,7 @@ body.flow .brand{position:absolute}
 <section class="slide is-active" id="s1" data-title="LogiAgent">
   <div class="inner grid">
     <div class="cover">
-      <div class="eyebrow rv">IT1-2317 · Milestone 2</div>
+      <div class="eyebrow rv">IT1-2317 · Milestone 3</div>
       <h1 aria-label="LogiAgent"><span data-split="LogiAgent" data-accent="5"></span></h1>
       <p class="lead rv" style="--d:.5s">ИИ-агенты, которые читают заявки на перевозку, подбирают перевозчика и отвечают клиентам. Сложные случаи получает менеджер.</p>
       <div class="team rv" style="--d:.7s"><b>Rakhymzhan Iliyas</b><b>Kakharman Dias</b><b>Keneskhanov Yerkebulan</b></div>
@@ -490,9 +504,10 @@ body.flow .brand{position:absolute}
         <li class="rv" style="--d:.3s"><code>get_request</code><span>статус и детали заявки из базы</span></li>
         <li class="rv" style="--d:.4s"><code>list_my_requests</code><span>все заявки этого клиента</span></li>
         <li class="rv" style="--d:.5s"><code>search_faq</code><span>ответы компании: сроки, страховка, документы</span></li>
-        <li class="rv" style="--d:.6s"><code>escalate_to_manager</code><span>передать сложный вопрос человеку</span></li>
+        <li class="rv" style="--d:.6s"><code>cancel_request</code><span>отменить заявку — только после «да» клиента</span></li>
+        <li class="rv" style="--d:.7s"><code>escalate_to_manager</code><span>передать сложный вопрос человеку</span></li>
       </ul>
-      <p class="small rv" style="--d:.75s;margin-top:22px">Агент видит только заявки своего клиента — это проверяет сервер, а не модель.</p>
+      <p class="small rv" style="--d:.85s;margin-top:22px">Агент видит только заявки своего клиента — это проверяет сервер, а не модель. Ответы о сроках и страховке он берёт из базы знаний, которую правит руководитель.</p>
     </div>
     <div class="card chat rv" style="--d:.2s">
       <div class="chat-h"><span>Чат с клиентом</span><span class="pill p-teal">ИИ</span></div>
@@ -512,6 +527,7 @@ body.flow .brand{position:absolute}
       <div class="card kpi rv" style="--d:.54s"><div class="lab">Тариф Pro · оплачен в Stripe</div><div class="big num">$99</div><div class="small">3 000 заявок в месяц · тестовый режим</div></div>
     </div>
     <div class="card journal">
+      <div class="jrow rv" style="--d:.7s"><span class="tm">03.12 14:31</span><span class="who">Руководитель</span><span class="act">База знаний: добавлен ответ «Негабаритный груз»</span><span class="pill p-amber">Человек</span></div>
       <div class="jrow rv" style="--d:.8s"><span class="tm">30.11 16:26</span><span class="who">Агент заявок</span><span class="act">Создана заявка № 1063 · уверенность 95%</span><span class="pill p-teal">Авто</span></div>
       <div class="jrow rv" style="--d:.9s"><span class="tm">25.11 17:56</span><span class="who">Агент поддержки</span><span class="act">Ответ клиенту о статусе заявки № 1042</span><span class="pill p-teal">Авто</span></div>
       <div class="jrow rv" style="--d:1s"><span class="tm">25.11 17:54</span><span class="who">Агент заявок</span><span class="act">Заявка № 1061 передана менеджеру: не указан вес</span><span class="pill p-amber">Человек</span></div>
@@ -521,22 +537,43 @@ body.flow .brand{position:absolute}
   </div>
 </section>
 
+<!-- ML -->
+<section class="slide" id="sml" data-title="ML-классификатор">
+  <div class="inner grid">
+    <div>
+      <div class="eyebrow rv">Milestone 3 · ML</div>
+      <h2 class="t">Классификатор решает, куда и как срочно</h2>
+      <p class="lead rv" style="--d:.3s">Языковая модель понимает текст, а быстрая ML-модель за миллисекунды определяет тему и срочность сообщения. Срочные заявки — первыми у менеджера, жалобы — сразу человеку.</p>
+      <div class="mlstats">
+        <div class="card num-card rv" style="--d:.5s"><div class="lab">Тема · ручной набор</div><div class="big num"><span data-count="91">0</span><small>%</small></div></div>
+        <div class="card num-card rv" style="--d:.6s"><div class="lab">Тема · невиданные шаблоны</div><div class="big num"><span data-count="76">0</span><small>%</small></div></div>
+        <div class="card num-card rv" style="--d:.7s"><div class="lab">Срочность · ручной набор</div><div class="big num"><span data-count="94">0</span><small>%</small></div></div>
+      </div>
+      <p class="small rv" style="--d:.85s;margin-top:14px">TF-IDF по символьным n-граммам + логистическая регрессия (scikit-learn). 6 тем. Данные синтетические, тест — на шаблонах, которых модель не видела.</p>
+    </div>
+    <div class="card mlfeed rv" style="--d:.2s">
+      <div class="phone-h"><span>Входящие сообщения</span><span class="pill p-teal">ML</span></div>
+      <div class="mlrows" id="mlfeed"></div>
+    </div>
+  </div>
+</section>
+
 <!-- 9 -->
 <section class="slide" id="s9" data-title="Архитектура">
   <div class="inner">
     <div class="eyebrow rv">Внутри</div>
     <h2 class="t">Как устроена система</h2>
     <div class="arch rv" style="--d:.3s">
-      <svg viewBox="0 0 1000 300" role="img" aria-label="Браузер, сервер FastAPI, PostgreSQL, Groq и Stripe">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Браузер, сервер FastAPI с агентами и ML, PostgreSQL, Groq и Stripe">
         <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#33457A"/></marker></defs>
         <path id="w1" class="wire" pathLength="1" style="--d:.9s" d="M200 150 H380"/>
         <path id="w2" class="wire" pathLength="1" style="--d:1.2s" d="M620 150 C 690 150, 700 50, 770 50"/>
         <path id="w3" class="wire" pathLength="1" style="--d:1.35s" d="M620 150 H770"/>
         <path id="w4" class="wire" pathLength="1" style="--d:1.5s" d="M620 150 C 690 150, 700 250, 770 250"/>
         <rect class="box" x="20" y="105" width="180" height="90" rx="14"/><text class="ttl" x="42" y="145">Браузер</text><text class="sub" x="42" y="168">сайт · HTML/JS</text>
-        <rect class="box core" x="380" y="95" width="240" height="110" rx="14"/><text class="ttl" x="404" y="138">Сервер FastAPI</text><text class="sub" x="404" y="161">Python · агенты · права</text><text class="sub" x="404" y="182">18 автотестов</text>
+        <rect class="box core" x="380" y="95" width="240" height="110" rx="14"/><text class="ttl" x="404" y="138">Сервер FastAPI</text><text class="sub" x="404" y="161">Python · агенты · ML</text><text class="sub" x="404" y="182">41 автотест</text>
         <rect class="box" x="770" y="10" width="210" height="80" rx="14"/><text class="ttl" x="792" y="45">Groq</text><text class="sub" x="792" y="68">GPT-OSS 120B</text>
-        <rect class="box" x="770" y="110" width="210" height="80" rx="14"/><text class="ttl" x="792" y="145">PostgreSQL</text><text class="sub" x="792" y="168">заявки · журнал</text>
+        <rect class="box" x="770" y="110" width="210" height="80" rx="14"/><text class="ttl" x="792" y="145">PostgreSQL</text><text class="sub" x="792" y="168">заявки · база знаний</text>
         <rect class="box" x="770" y="210" width="210" height="80" rx="14"/><text class="ttl" x="792" y="245">Stripe</text><text class="sub" x="792" y="268">оплата · тестовый режим</text>
         <g class="pk"><circle r="4.5" fill="#F2994A"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#w1"/></animateMotion></circle>
           <circle r="4.5" fill="#3FC1AE"><animateMotion dur="2.2s" begin=".4s" repeatCount="indefinite"><mpath href="#w2"/></animateMotion></circle>
@@ -545,6 +582,7 @@ body.flow .brand{position:absolute}
       </svg>
     </div>
     <div class="facts">
+      <span class="fact rv" style="--d:1.55s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>ML: scikit-learn, модель обучается за секунду</span>
       <span class="fact rv" style="--d:1.6s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>Тесты в GitHub Actions на SQLite и PostgreSQL</span>
       <span class="fact rv" style="--d:1.7s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>Ключи в .env, не в репозитории</span>
       <span class="fact rv" style="--d:1.8s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>Docker: сайт и база одной командой</span>
@@ -569,17 +607,34 @@ body.flow .brand{position:absolute}
 </section>
 
 <!-- 11 -->
-<section class="slide" id="s11" data-title="Что дальше">
+<section class="slide" id="s11" data-title="Сделано в Milestone 3">
   <div class="inner">
-    <div class="eyebrow rv">Milestone 3</div>
+    <div class="eyebrow rv">Milestone 3 · сделано</div>
+    <h2 class="t">Что добавили</h2>
+    <div class="road">
+      <div class="track"><i></i></div>
+      <div class="stops">
+        <div class="stop rv" style="--d:0.5s"><div class="dot" style="--d:0s"></div><span class="k">ML</span><h3>Классификатор</h3><p>Тема и срочность каждого сообщения. Отчёт с метриками и ошибками модели.</p></div>
+        <div class="stop rv" style="--d:0.75s"><div class="dot" style="--d:0.4s"></div><span class="k">АНИМАЦИЯ</span><h3>Живой интерфейс</h3><p>Демонстрация агента на главной, плавные переходы, растущие шкалы и счётчики.</p></div>
+        <div class="stop rv" style="--d:1s"><div class="dot" style="--d:0.8s"></div><span class="k">ЗНАНИЯ</span><h3>База знаний в PostgreSQL</h3><p>Руководитель сам правит ответы, агент видит изменения сразу.</p></div>
+        <div class="stop rv" style="--d:1.25s"><div class="dot" style="--d:1.2s"></div><span class="k">АГЕНТЫ</span><h3>Умнее и надёжнее</h3><p>Отмена заявки после подтверждения, комментарий менеджера, повторы при сбоях.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- next -->
+<section class="slide" id="snext" data-title="Дальше">
+  <div class="inner">
+    <div class="eyebrow rv">Следующие шаги</div>
     <h2 class="t">Что дальше</h2>
     <div class="road">
       <div class="track"><i></i></div>
       <div class="stops">
-        <div class="stop rv" style="--d:.5s"><div class="dot" style="--d:0s"></div><span class="k">ВХОДЯЩИЕ</span><h3>Мессенджеры</h3><p>Сообщения из WhatsApp и Telegram приходят агенту сами.</p></div>
-        <div class="stop rv" style="--d:.75s"><div class="dot" style="--d:.4s"></div><span class="k">ДОКУМЕНТЫ</span><h3>Агент документов</h3><p>Сверяет накладную с заявкой и подсвечивает расхождения.</p></div>
-        <div class="stop rv" style="--d:1s"><div class="dot" style="--d:.8s"></div><span class="k">ЗНАНИЯ</span><h3>RAG на pgvector</h3><p>База знаний в PostgreSQL с поиском по смыслу. Руководитель правит ответы сам.</p></div>
-        <div class="stop rv" style="--d:1.25s"><div class="dot" style="--d:1.2s"></div><span class="k">ИНТЕРФЕЙС</span><h3>React + TypeScript</h3><p>Перенос кабинета на компонентный фронтенд.</p></div>
+        <div class="stop rv" style="--d:0.5s"><div class="dot" style="--d:0s"></div><span class="k">ВХОДЯЩИЕ</span><h3>Мессенджеры</h3><p>Сообщения из WhatsApp и Telegram приходят агенту сами, без формы на сайте.</p></div>
+        <div class="stop rv" style="--d:0.75s"><div class="dot" style="--d:0.4s"></div><span class="k">ДОКУМЕНТЫ</span><h3>Агент документов</h3><p>Сверяет накладную с заявкой и подсвечивает расхождения.</p></div>
+        <div class="stop rv" style="--d:1s"><div class="dot" style="--d:0.8s"></div><span class="k">ПОИСК</span><h3>По смыслу на pgvector</h3><p>Агент находит ответ, даже если вопрос задан другими словами.</p></div>
+        <div class="stop rv" style="--d:1.25s"><div class="dot" style="--d:1.2s"></div><span class="k">КАЧЕСТВО</span><h3>ML на реальных данных</h3><p>Дообучение классификатора на настоящих сообщениях клиентов.</p></div>
       </div>
     </div>
   </div>
@@ -712,6 +767,28 @@ const scripts = {
       const b = add('b-bot', '<small>АГЕНТ ПОДДЕРЖКИ · ИИ</small><span></span>');
       typeText(el, b.querySelector('span'), 'Заявка 1042 в пути, прибытие завтра до 18:00. Груз застрахован на сумму до 10 млн тенге, для дорогого груза менеджер оформит отдельный полис.', 16);
     }, 3500);
+  },
+  sml(el){
+    el.querySelectorAll('[data-count]').forEach(n => countUp(el, n, +n.dataset.count, 1300, 600));
+    const feed = $('mlfeed'); feed.innerHTML = '';
+    // real outputs of the trained model on these messages
+    const rows = [
+      ['Срочно нужна фура 20т из Алматы в Астану', [['p-teal', 'Заявка на перевозку · 87%'], ['p-red', 'Срочно · 96%']]],
+      ['где мой груз 1042', [['p-muted', 'Статус груза · 98%']]],
+      ['груз пришёл разбитый, кто ответит?', [['p-amber', 'Жалоба · 92%'], ['p-amber', '→ менеджеру']]],
+      ['пришлите ТТН', [['p-muted', 'Документы · 94%']]],
+      ['отмените заявку 1055', [['p-muted', 'Отмена или изменение · 99%']]],
+    ];
+    rows.forEach(([text, tags], i) => {
+      later(el, () => {
+        const r = document.createElement('div'); r.className = 'mlrow';
+        r.innerHTML = `<p>«${text}»</p><div class="tags"></div>`; feed.append(r);
+        tags.forEach(([cls, t], k) => later(el, () => {
+          const p = document.createElement('span'); p.className = 'pill ' + cls; p.textContent = t;
+          r.querySelector('.tags').append(p);
+        }, 450 + k * 200));
+      }, 500 + i * 1000);
+    });
   },
   s8(el){
     el.querySelectorAll('[data-count]').forEach(n => countUp(el, n, +n.dataset.count, 1400, 700));
