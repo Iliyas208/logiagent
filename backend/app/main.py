@@ -2,6 +2,8 @@
 
 Run: uvicorn app.main:app --reload   (from the backend/ folder), then open http://localhost:8000
 """
+import csv
+import io
 import logging
 import secrets
 from contextlib import asynccontextmanager
@@ -9,7 +11,7 @@ from typing import Literal
 
 import stripe
 from fastapi import Depends, FastAPI, Header, HTTPException, Request as HttpRequest
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -376,6 +378,20 @@ def overview(user: User = Depends(role("owner")), s: Session = Depends(db.get_se
         "log": [{"at": e.at.strftime("%d.%m %H:%M"), "agent": e.agent, "action": e.action,
                  "confidence": e.confidence, "result": e.result} for e in log_rows],
     }
+
+
+@app.get("/api/admin/log.csv")
+def log_csv(user: User = Depends(role("owner")), s: Session = Depends(db.get_session)):
+    """The whole journal as CSV: semicolon-separated with a BOM, so Excel opens it with Cyrillic intact."""
+    rows = s.scalars(select(LogEntry).where(LogEntry.company_id == user.company_id).order_by(LogEntry.id))
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(["Время", "Кто", "Действие", "Уверенность", "Результат"])
+    for e in rows:
+        w.writerow([e.at.strftime("%Y-%m-%d %H:%M"), e.agent, e.action,
+                    "" if e.confidence is None else e.confidence, "вручную" if e.result == "manual" else "авто"])
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="logiagent-log.csv"'})
 
 
 @app.post("/api/admin/reset")

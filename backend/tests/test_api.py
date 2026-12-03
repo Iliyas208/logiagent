@@ -466,3 +466,13 @@ def test_transit_days_from_distance(client):
     req = client.post("/api/requests", headers=login(client, "client"),
                       json={"text": "12 тонн из Алматы в Астану до 25 ноября, тент, ул. Абая, 5"}).json()["request"]
     assert req["days"] == 2
+
+
+def test_log_csv_owner_only(client):
+    assert client.get("/api/admin/log.csv", headers=login(client, "manager")).status_code == 403
+    r = client.get("/api/admin/log.csv", headers=login(client, "owner"))
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/csv")
+    lines = r.content.decode("utf-8-sig").strip().splitlines()
+    assert lines[0] == "Время;Кто;Действие;Уверенность;Результат"
+    assert len(lines) > 1
