@@ -134,6 +134,9 @@ body.is-app .site-foot{display:none}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);min-width:0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;z-index:90;max-width:min(440px,calc(100vw - 32px));padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:13px;box-shadow:var(--shadow-lg);transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.stack-xs{display:flex;flex-direction:column;gap:2px;min-width:0}
+kbd{font-family:var(--f-mono);font-size:11px;padding:1px 5px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;background:var(--subtle);color:var(--ink-2)}
+@media (hover:none){.kbd-hint{display:none}}
 .hint.quota-warn{color:var(--warn);font-weight:500}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .card-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
@@ -620,7 +623,7 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
         <div class="card-b stack">
           <div class="field">
             <label for="req-text">Текст заявки</label>
-            <textarea id="req-text" rows="6"></textarea>
+            <textarea id="req-text" rows="6" aria-describedby="req-kbd"></textarea>
           </div>
           <div class="chips"><span class="hint">Примеры:</span>
             <button type="button" class="chip" data-ex="0">Алматы → Астана</button>
@@ -630,7 +633,7 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
           </div>
           <p class="err" id="req-err" hidden></p>
         </div>
-        <div class="card-f"><span class="hint num" id="quota"></span><button type="button" class="btn" id="req-send"><svg class="i"><use href="#i-send"/></svg>Отправить агенту</button></div>
+        <div class="card-f"><span class="stack-xs"><span class="hint num" id="quota"></span><span class="hint kbd-hint" id="req-kbd">Отправить: <kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></span><button type="button" class="btn" id="req-send"><svg class="i"><use href="#i-send"/></svg>Отправить агенту</button></div>
       </div>
       <div class="card" id="agent-out" aria-live="polite"></div>
     </div>
@@ -1400,6 +1403,8 @@ async function route(){
 window.addEventListener('hashchange', route);
 document.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { $('req-text').value = EXAMPLES[+b.dataset.ex]; $('req-err').hidden = true; }));
 $('req-send').addEventListener('click', sendRequest);
+if (/Mac|iPhone|iPad/.test(navigator.platform)) $('req-kbd').innerHTML = 'Отправить: <kbd>⌘</kbd>+<kbd>Enter</kbd>';
+$('req-text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !$('req-send').disabled){ e.preventDefault(); sendRequest(); } });
 $('req-text').value = EXAMPLES[0];
 resetChat();
 
