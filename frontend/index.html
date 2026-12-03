@@ -130,6 +130,7 @@ body.is-app .site-foot{display:none}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);min-width:0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;z-index:90;max-width:min(440px,calc(100vw - 32px));padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:13px;box-shadow:var(--shadow-lg);transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.hint.quota-warn{color:var(--warn);font-weight:500}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .card-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .card-b{padding:18px}
@@ -1011,7 +1012,15 @@ function emptyResult(){
   $('agent-out').innerHTML = `<div class="card-h"><h2 class="card-title">Результат разбора</h2></div>
     <div class="empty">${ICON('sparkle')}<b>Здесь появится разобранная заявка</b><span>${status.agent === 'llm' ? 'Заявку разберёт модель ' + esc(modelName(status.model)) + '.' : 'Ключ LLM не задан — сработает разбор на правилах.'}</span></div>`;
 }
-function renderQuota(c){ if (c) $('quota').textContent = `Тариф ${c.plan_name}: ${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок`; }
+function renderQuota(c){
+  if (!c) return;
+  const left = Math.max(0, c.limit - c.used), el = $('quota');
+  el.textContent = `Тариф ${c.plan_name}: ${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок`;
+  if (!left) el.textContent += ' · лимит исчерпан';
+  else if (c.used >= c.limit * 0.9) el.textContent += ` · осталось ${left} ${plural(left, 'заявка', 'заявки', 'заявок')}`;
+  el.classList.toggle('quota-warn', c.used >= c.limit * 0.9);
+  $('req-send').disabled = !left;
+}
 async function loadClient(){
   renderQuota(me.company);
   const all = await api('/api/requests');
@@ -1070,7 +1079,7 @@ async function sendRequest(){
     clearInterval(tick); emptyResult();
     err.textContent = e.message;
     err.hidden = false;
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = !!me && me.company.used >= me.company.limit; }
 }
 function chatAdd(cls, html){
   const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html;
@@ -1170,7 +1179,7 @@ $('q-detail').addEventListener('click', async e => {
 let billing = null, target = null;
 async function loadPricing(){
   billing = await api('/api/billing');
-  const c = billing.company, pct = Math.min(100, Math.round(c.used / c.limit * 100));
+  const c = billing.company, pct = Math.min(100, Math.floor(c.used / c.limit * 100));
   $('use-text').textContent = `${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок`;
   $('use-bar').className = 'meter' + (pct >= 90 ? ' low' : '');
   $('use-bar').firstElementChild.dataset.w = pct; fillBars($('use-bar'));
@@ -1296,12 +1305,12 @@ $('kb-form').addEventListener('submit', async e => {
 async function loadAdmin(){
   const o = await api('/api/admin/overview'), m = o.metrics, c = o.company;
   const share = n => m.total ? Math.round(n / m.total * 100) : 0;
-  const usePct = Math.min(100, Math.round(c.used / c.limit * 100));
+  const usePct = Math.min(100, Math.floor(c.used / c.limit * 100));
   $('metrics').innerHTML = `
     <div class="kpi"><div class="lbl">Заявок в базе</div><div class="val num" data-count="${m.total}">${m.total}</div><div class="sub">в работе у системы</div></div>
     <div class="kpi"><div class="lbl">Обработано агентом</div><div class="val num" data-count="${share(m.auto)}" data-suffix="%">${share(m.auto)}%</div><div class="sub num">${m.auto} без участия человека</div><div class="bar"><i data-w="${share(m.auto)}" style="background:var(--ok)"></i></div></div>
     <div class="kpi"><div class="lbl">Передано менеджеру</div><div class="val num" data-count="${share(m.manual)}" data-suffix="%">${share(m.manual)}%</div><div class="sub num">${m.queue} ждут проверки сейчас</div><div class="bar"><i data-w="${share(m.manual)}" style="background:var(--warn)"></i></div></div>
-    <div class="kpi"><div class="lbl">Тариф ${esc(c.plan_name)}</div><div class="val num" data-count="${usePct}" data-suffix="%">${usePct}%</div><div class="sub num">${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок</div><div class="bar"><i data-w="${usePct}" style="background:var(--ink-2)"></i></div></div>`;
+    <div class="kpi"><div class="lbl">Тариф ${esc(c.plan_name)}</div><div class="val num" data-count="${usePct}" data-suffix="%">${usePct}%</div><div class="sub num">${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок</div><div class="bar"><i data-w="${usePct}" style="background:var(${usePct >= 90 ? '--warn' : '--ink-2'})"></i></div>${usePct >= 90 ? '<div class="sub" style="color:var(--warn)">Лимит почти исчерпан</div>' : ''}</div>`;
   $('log').innerHTML = o.log.map(x=>`<tr><td class="muted num" style="white-space:nowrap">${esc(x.at)}</td><td style="white-space:nowrap;font-weight:500">${esc(x.agent)}</td><td>${esc(x.action)}</td><td class="t-right num" style="color:${x.confidence==null?'var(--faint)':x.confidence>=status.threshold?'var(--ok)':'var(--warn)'}">${x.confidence==null?'—':x.confidence+'%'}</td><td>${x.result==='auto'?pill('b-ok','Авто'):pill('b-ink','Человек')}</td></tr>`).join('');
   countUp($('metrics')); fillBars($('metrics')); stagger($('log').parentElement, 'tbody tr', 28, 200);
 }
