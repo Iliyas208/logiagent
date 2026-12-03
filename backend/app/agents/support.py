@@ -74,7 +74,8 @@ def search_faq(query: str, entries=None) -> list[dict]:
 
 def request_info(r) -> dict:
     return {"id": r.id, "route": f"{r.origin or '?'} → {r.destination or '?'}", "weight_t": r.weight_t,
-            "date": r.date, "status": STATUS_RU.get(r.status, r.status), "eta": r.eta, "review_reason": r.reason}
+            "date": r.date, "status": STATUS_RU.get(r.status, r.status), "eta": r.eta, "review_reason": r.reason,
+            "manager_note": getattr(r, "manager_note", None)}
 
 
 CANCELLABLE = {"auto", "review", "returned", "confirmed"}

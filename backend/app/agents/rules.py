@@ -112,7 +112,7 @@ def answer(question: str, requests: list) -> tuple[str, int]:
         "auto": f"Заявка № {r.id} ({route}) создана. Перевозчик подтвердит погрузку в течение часа.",
         "review": f"Заявка № {r.id} на проверке у менеджера: {(r.reason or 'нужно уточнение').lower()}. Ответим в течение 30 минут.",
         "confirmed": f"Заявка № {r.id} ({route}) подтверждена менеджером и ждёт погрузки.",
-        "returned": f"По заявке № {r.id} менеджер просит уточнить данные: {(r.reason or '').lower()}.",
+        "returned": f"По заявке № {r.id} менеджер просит уточнить: {getattr(r, 'manager_note', None) or (r.reason or '').lower()}.",
         "cancelled": f"Заявка № {r.id} ({route}) отменена.",
     }
     return texts.get(r.status, f"Статус заявки № {r.id}: {r.status}."), 97

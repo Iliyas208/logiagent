@@ -103,7 +103,7 @@ def request_out(r: Request) -> dict:
             "date": r.date, "deadline": r.deadline, "vehicle": r.vehicle, "vehicle_guess": r.vehicle_guess,
             "address": r.address, "cargo": r.cargo, "confidence": r.confidence, "status": r.status,
             "reason": r.reason, "agent_mode": r.agent_mode, "carriers": r.carriers, "km": r.km, "eta": r.eta,
-            "kind": r.kind, "doc": r.doc, "urgent": r.urgent, "created_at": r.created_at.isoformat(timespec="minutes")}
+            "kind": r.kind, "doc": r.doc, "urgent": r.urgent, "manager_note": r.manager_note, "created_at": r.created_at.isoformat(timespec="minutes")}
 
 
 class RequestIn(BaseModel):
@@ -156,6 +156,7 @@ def queue(user: User = Depends(role("manager")), s: Session = Depends(db.get_ses
 class ResolveIn(BaseModel):
     action: Literal["confirm", "return"]
     fields: dict[str, str] = {}
+    note: str = Field(default="", max_length=300)
 
 
 EDITABLE = {"origin", "destination", "weight_t", "date", "vehicle", "address"}
@@ -167,8 +168,11 @@ def resolve(rid: int, body: ResolveIn, user: User = Depends(role("manager")), s:
     if not r or r.company_id != user.company_id or r.status != "review":
         raise HTTPException(404, "Заявка не найдена в очереди")
     if body.action == "return":
-        r.status = "returned"
-        action = f"Заявка № {r.id} возвращена клиенту на уточнение"
+        note = body.note.strip()
+        if not note:
+            raise HTTPException(422, "Напишите клиенту, что нужно уточнить")
+        r.status, r.manager_note = "returned", note
+        action = f"Заявка № {r.id} возвращена клиенту: {note}"
     else:
         for key, value in body.fields.items():
             if key in EDITABLE and value.strip():

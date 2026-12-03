@@ -444,3 +444,17 @@ def test_support_agent_cancels_after_confirmation(client, monkeypatch):
     assert r["tools"][0]["name"] == "cancel_request"
     mine = {x["id"]: x["status"] for x in client.get("/api/requests", headers=h).json()}
     assert mine[rid] == "cancelled"
+
+
+# ---------- manager returns a request with a note ----------
+
+def test_return_requires_note_and_client_sees_it(client):
+    m = login(client, "manager")
+    assert client.post("/api/requests/1055/resolve", headers=m, json={"action": "return"}).status_code == 422
+    r = client.post("/api/requests/1055/resolve", headers=m, json={"action": "return", "note": "Укажите улицу и дом выгрузки"}).json()
+    assert r["status"] == "returned" and r["manager_note"] == "Укажите улицу и дом выгрузки"
+    c = login(client, "client")
+    mine = {x["id"]: x for x in client.get("/api/requests", headers=c).json()}
+    assert mine[1055]["manager_note"] == "Укажите улицу и дом выгрузки"
+    reply = client.post("/api/support", headers=c, json={"message": "что с заявкой 1055?"}).json()["reply"]
+    assert "Укажите улицу и дом выгрузки" in reply

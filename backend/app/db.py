@@ -72,6 +72,7 @@ class Request(Base):
     kind: Mapped[str] = mapped_column(String(20), default="request")   # request | doc
     doc: Mapped[dict | None] = mapped_column(JSON, nullable=True)        # waybill fields for kind=doc
     urgent: Mapped[bool] = mapped_column(default=False, server_default=false())  # set by the ML urgency model
+    manager_note: Mapped[str | None] = mapped_column(String(300), nullable=True)  # what the client must clarify
 
 
 class FaqEntry(Base):
@@ -140,10 +141,12 @@ def seed_faq(s: Session):
 def add_missing_columns(engine):
     """Tiny migration: add columns introduced after a database was created (create_all skips existing tables)."""
     existing = {c["name"] for c in inspect(engine).get_columns("requests")}
-    if "urgent" not in existing:
-        default = "false" if engine.dialect.name == "postgresql" else "0"
-        with engine.begin() as conn:
-            conn.execute(text(f"ALTER TABLE requests ADD COLUMN urgent BOOLEAN NOT NULL DEFAULT {default}"))
+    false_ = "false" if engine.dialect.name == "postgresql" else "0"
+    columns = {"urgent": f"BOOLEAN NOT NULL DEFAULT {false_}", "manager_note": "VARCHAR(300)"}
+    with engine.begin() as conn:
+        for name, ddl in columns.items():
+            if name not in existing:
+                conn.execute(text(f"ALTER TABLE requests ADD COLUMN {name} {ddl}"))
 
 
 def sync_sequences(s: Session):

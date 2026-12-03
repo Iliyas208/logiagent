@@ -258,6 +258,9 @@ td input{height:32px!important}
 .kpi .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--hover);margin-top:10px}
 .kpi .bar i{display:block;height:100%}
 
+/* Manager's note to the client */
+.mgr-note{margin-top:4px;font-size:12.5px;color:var(--bad)}
+
 /* Knowledge base */
 .kb-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .kb-item:last-child{border-bottom:0}
@@ -974,7 +977,7 @@ async function loadClient(){
   const list = await api('/api/requests');
   $('my-list').innerHTML = list.length ? `<div class="tbl-wrap"><table><thead><tr><th>№</th><th>Маршрут</th><th class="t-right">Вес</th><th>Срок</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r => {
     const st = STATUS[r.status] || [r.status,'b-ink'];
-    return `<tr><td class="mono">#${r.id}</td><td>${esc(r.origin||'—')} → ${esc(r.destination||'—')}</td><td class="t-right num">${r.weight_t!=null?wtxt(r.weight_t):'—'}</td><td class="num">${esc(fdate(r.date, r.deadline) || '—')}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${pill(st[1], st[0])}${r.urgent ? urgentPill() : ''}</span></td><td class="t-right"><button type="button" class="btn btn-sm btn-ghost" data-open-chat="Где заявка № ${r.id}?" data-send="1" aria-label="Спросить агента о заявке ${r.id}">Спросить</button></td></tr>`;
+    return `<tr><td class="mono">#${r.id}</td><td>${esc(r.origin||'—')} → ${esc(r.destination||'—')}${r.status === 'returned' && r.manager_note ? `<div class="mgr-note">Менеджер: ${esc(r.manager_note)}</div>` : ''}</td><td class="t-right num">${r.weight_t!=null?wtxt(r.weight_t):'—'}</td><td class="num">${esc(fdate(r.date, r.deadline) || '—')}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${pill(st[1], st[0])}${r.urgent ? urgentPill() : ''}</span></td><td class="t-right"><button type="button" class="btn btn-sm btn-ghost" data-open-chat="Где заявка № ${r.id}?" data-send="1" aria-label="Спросить агента о заявке ${r.id}">Спросить</button></td></tr>`;
   }).join('')}</tbody></table></div>` : `<div class="empty">${ICON('inbox')}<b>Заявок пока нет</b><span>Отправьте первую заявку агенту.</span></div>`;
   stagger($('my-list'), 'tbody tr', 30, 150);
 }
@@ -1076,7 +1079,8 @@ function renderManager(){
     <div class="card" style="box-shadow:none"><div class="tbl-wrap"><table><thead><tr><th>Поле</th><th>Значение</th><th></th></tr></thead><tbody>
     ${fld('origin','Откуда',r.origin,'Город')}${fld('destination','Куда',r.destination,'Город')}${fld('weight_t','Вес, т',r.weight_t!=null?wtxt(r.weight_t):null,'Например, 12')}${fld('date','Срок',fdate(r.date,r.deadline),'ГГГГ-ММ-ДД')}${fld('vehicle','Тип машины',r.vehicle,'Например, тент 20 т')}${fld('address','Адрес выгрузки',r.address,'Улица, дом')}
     </tbody></table></div></div>
-    <div class="note warn">${ICON('alert')}<div><b>Причина:</b> ${esc(r.reason||'')}. Заполните пустые поля и подтвердите заявку.</div></div>
+    <div class="note warn">${ICON('alert')}<div><b>Причина:</b> ${esc(r.reason||'')}. Заполните пустые поля и подтвердите заявку или верните её клиенту с комментарием.</div></div>
+    <div class="field"><label for="m-note">Комментарий клиенту, если возвращаете заявку</label><textarea id="m-note" rows="2" maxlength="300" placeholder="Например: укажите вес груза и дату загрузки"></textarea></div>
     <p class="err" id="m-err" hidden></p>`;
   box.innerHTML = `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${r.urgent ? urgentPill() : ''}${modeBadge(r.agent_mode)}${pill('b-warn num', 'уверенность ' + r.confidence + '%')}</div></div>
     <div class="card-b stack">${body}</div><div class="card-f"><button type="button" class="btn btn-secondary" data-act="return">Вернуть клиенту</button><button type="button" class="btn" data-act="confirm">Подтвердить заявку</button></div>`;
@@ -1084,10 +1088,11 @@ function renderManager(){
 $('queue').addEventListener('click', e => { const b = e.target.closest('.qitem'); if (!b) return; selected = +b.dataset.id; renderManager(); stagger($('q-detail'), '.card-b > *, tbody tr', 30); });
 $('q-detail').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const fields = {};
+  const fields = {}, note = ($('m-note')?.value || '').trim();
   $('q-detail').querySelectorAll('input[data-f]').forEach(i => { if (i.value.trim()) fields[i.dataset.f] = i.value.trim(); });
+  if (b.dataset.act === 'return' && !note){ const m = $('m-err'); m.textContent = 'Напишите клиенту, что нужно уточнить.'; m.hidden = false; $('m-note').focus(); return; }
   b.disabled = true;
-  try { await api(`/api/requests/${selected}/resolve`, {body:{action:b.dataset.act, fields}}); await loadManager(); }
+  try { await api(`/api/requests/${selected}/resolve`, {body:{action:b.dataset.act, fields, note}}); await loadManager(); }
   catch (err) { const m = $('m-err'); if (m){ m.textContent = err.message; m.hidden = false; } b.disabled = false; }
 });
 
