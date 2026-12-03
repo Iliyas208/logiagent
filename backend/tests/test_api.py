@@ -394,3 +394,18 @@ def test_knowledge_base_is_seeded_and_used(client, monkeypatch):
     r = client.post("/api/support", headers=login(client, "client"), json={"message": "Сколько стоит страховка груза?"}).json()
     assert r["reply"] == "До 25 млн тенге."
     assert "25 млн" in sent[1]["messages"][-1]["content"]  # the agent read the edited database entry, not the code default
+
+
+def test_head_edits_knowledge_base(client):
+    h = login(client, "owner")
+    assert client.get("/api/faq", headers=login(client, "client")).status_code == 403
+    entries = client.get("/api/faq", headers=h).json()
+    assert len(entries) == len(support.FAQ)
+    new = client.post("/api/faq", headers=h, json={"title": "Негабаритный груз", "text": "Перевозим негабарит до 4 м по ширине с сопровождением."}).json()
+    upd = client.put(f"/api/faq/{new['id']}", headers=h, json={"title": "Негабаритный груз", "text": "Негабарит до 5 м по ширине, с сопровождением."}).json()
+    assert upd["text"].startswith("Негабарит до 5 м")
+    assert client.post("/api/faq", headers=h, json={"title": "x", "text": "y"}).status_code == 422
+    assert client.delete(f"/api/faq/{new['id']}", headers=h).json() == {"ok": True}
+    assert client.delete(f"/api/faq/{new['id']}", headers=h).status_code == 404
+    log = client.get("/api/admin/overview", headers=h).json()["log"]
+    assert any("добавлен ответ «Негабаритный груз»" in e["action"] for e in log)

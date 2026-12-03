@@ -222,6 +222,61 @@ def support_chat(body: SupportIn, user: User = Depends(role("client")), s: Sessi
     return result
 
 
+# ---------- knowledge base (head of company) ----------
+
+class FaqIn(BaseModel):
+    title: str = Field(min_length=3, max_length=120)
+    text: str = Field(min_length=5, max_length=1000)
+
+
+def faq_out(e: FaqEntry) -> dict:
+    return {"id": e.id, "title": e.title, "text": e.text, "updated_at": e.updated_at.strftime("%d.%m.%Y %H:%M")}
+
+
+def own_faq(s: Session, user: User, fid: int) -> FaqEntry:
+    e = s.get(FaqEntry, fid)
+    if not e or e.company_id != user.company_id:
+        raise HTTPException(404, "Ответ не найден")
+    return e
+
+
+def log_faq(s: Session, user: User, action: str):
+    s.add(LogEntry(company_id=user.company_id, agent=f"Руководитель · {user.name}", action=action[:300], result="manual"))
+
+
+@app.get("/api/faq")
+def faq_list(user: User = Depends(role("owner")), s: Session = Depends(db.get_session)):
+    rows = s.scalars(select(FaqEntry).where(FaqEntry.company_id == user.company_id).order_by(FaqEntry.title))
+    return [faq_out(e) for e in rows]
+
+
+@app.post("/api/faq")
+def faq_create(body: FaqIn, user: User = Depends(role("owner")), s: Session = Depends(db.get_session)):
+    e = FaqEntry(company_id=user.company_id, title=body.title.strip(), text=body.text.strip())
+    s.add(e)
+    log_faq(s, user, f"База знаний: добавлен ответ «{e.title}»")
+    s.commit()
+    return faq_out(e)
+
+
+@app.put("/api/faq/{fid}")
+def faq_update(fid: int, body: FaqIn, user: User = Depends(role("owner")), s: Session = Depends(db.get_session)):
+    e = own_faq(s, user, fid)
+    e.title, e.text = body.title.strip(), body.text.strip()
+    log_faq(s, user, f"База знаний: изменён ответ «{e.title}»")
+    s.commit()
+    return faq_out(e)
+
+
+@app.delete("/api/faq/{fid}")
+def faq_delete(fid: int, user: User = Depends(role("owner")), s: Session = Depends(db.get_session)):
+    e = own_faq(s, user, fid)
+    log_faq(s, user, f"База знаний: удалён ответ «{e.title}»")
+    s.delete(e)
+    s.commit()
+    return {"ok": True}
+
+
 # ---------- billing ----------
 
 @app.get("/api/billing")

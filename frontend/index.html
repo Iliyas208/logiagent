@@ -258,6 +258,16 @@ td input{height:32px!important}
 .kpi .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--hover);margin-top:10px}
 .kpi .bar i{display:block;height:100%}
 
+/* Knowledge base */
+.kb-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.kb-item:last-child{border-bottom:0}
+.kb-item b{display:block;font-weight:600}
+.kb-item p{color:var(--ink-2);margin-top:3px;max-width:75ch}
+.kb-item small{display:block;color:var(--faint);font-size:12px;margin-top:6px}
+.kb-actions{display:flex;gap:6px;align-items:flex-start}
+.kb-edit{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
+.btn-danger{background:var(--bad);color:#fff}
+
 /* Login */
 .auth{max-width:440px;margin:56px auto 80px;padding:0 20px}
 .auth h1{font-size:24px;letter-spacing:-.02em}
@@ -461,6 +471,7 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
 </svg>
 
@@ -473,6 +484,7 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
       <a href="#client" data-nav="client" data-roles="client"><svg class="i"><use href="#i-inbox"/></svg>Заявки</a>
       <a href="#manager" data-nav="manager" data-roles="manager"><svg class="i"><use href="#i-check-list"/></svg>Очередь проверки<span class="count num" id="nav-queue" hidden></span></a>
       <a href="#admin" data-nav="admin" data-roles="owner"><svg class="i"><use href="#i-activity"/></svg>Журнал</a>
+      <a href="#knowledge" data-nav="knowledge" data-roles="owner"><svg class="i"><use href="#i-book"/></svg>База знаний</a>
       <a href="#pricing" data-nav="pricing" data-roles="owner"><svg class="i"><use href="#i-card"/></svg>Тариф и оплата</a>
     </nav>
     <div class="side-foot">
@@ -666,6 +678,25 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
   </div>
 </section>
 
+<!-- ============ База знаний ============ -->
+<section id="view-knowledge" hidden>
+  <div class="page">
+    <div class="page-head">
+      <div><div class="crumb">Руководитель</div><h1>База знаний</h1><p>Отсюда агент поддержки берёт ответы клиентам о сроках, документах, страховке и оплате. Изменения действуют сразу.</p></div>
+    </div>
+    <form class="card" id="kb-form" novalidate>
+      <div class="card-h"><h2 class="card-title">Новый ответ</h2></div>
+      <div class="card-b stack">
+        <div class="field"><label for="kb-title">Тема</label><input type="text" id="kb-title" maxlength="120" placeholder="Например, Негабаритный груз"></div>
+        <div class="field"><label for="kb-text">Ответ клиенту</label><textarea id="kb-text" rows="3" maxlength="1000" placeholder="Что агент должен сообщить клиенту"></textarea></div>
+        <p class="err" id="kb-err" hidden></p>
+      </div>
+      <div class="card-f"><span class="hint">Агент находит ответ по словам из вопроса клиента</span><button class="btn" type="submit">Добавить ответ</button></div>
+    </form>
+    <div class="card gap-lg"><div class="card-h"><h2 class="card-title" id="kb-count">Ответы</h2></div><div id="kb-list"></div></div>
+  </div>
+</section>
+
 <!-- ============ Журнал ============ -->
 <section id="view-admin" hidden>
   <div class="page">
@@ -723,7 +754,7 @@ const EXAMPLES = [
 const ROLES = {
   client:  ['client@logiagent.test',  'Клиент',        'Заявки и чат с агентом поддержки', 'client'],
   manager: ['manager@logiagent.test', 'Менеджер',      'Очередь заявок, где агент не уверен', 'manager'],
-  owner:   ['owner@logiagent.test',   'Руководитель',  'Журнал решений агентов, тариф и оплата', 'admin']
+  owner:   ['owner@logiagent.test',   'Руководитель',  'Журнал решений, база знаний, тариф и оплата', 'admin']
 };
 const DEMO_PASSWORD = 'demo123';
 const STATUS = {
@@ -847,7 +878,7 @@ try { token = localStorage.getItem('logiagent-token'); } catch (e) {}
 const setToken = t => { token = t; try { t ? localStorage.setItem('logiagent-token', t) : localStorage.removeItem('logiagent-token'); } catch (e) {} };
 
 async function api(path, opts = {}){
-  const res = await fetch(path, {method: opts.body ? 'POST' : (opts.method || 'GET'),
+  const res = await fetch(path, {method: opts.method || (opts.body ? 'POST' : 'GET'),
     headers: {'Content-Type':'application/json', ...(token ? {Authorization:'Bearer ' + token} : {})},
     body: opts.body ? JSON.stringify(opts.body) : undefined});
   let data = null; try { data = await res.json(); } catch (e) {}
@@ -1144,6 +1175,48 @@ async function stripeReturn(){
   } catch (e) { $('co-form').hidden = true; $('co-done').hidden = false; $('co-done').innerHTML = `<h2 style="font-size:18px">Не удалось проверить платёж</h2><p class="err">${esc(e.message)}</p>`; }
 }
 
+/* ---------- База знаний ---------- */
+let kb = [], kbEdit = null, kbConfirm = null;
+const kbCheck = (t, x) => t.length < 3 ? 'Тема — минимум 3 символа.' : x.length < 5 ? 'Ответ — минимум 5 символов.' : '';
+async function loadKnowledge(){ kb = await api('/api/faq'); kbEdit = kbConfirm = null; renderKnowledge(); stagger($('kb-list'), '.kb-item', 35, 120); }
+function renderKnowledge(){
+  $('kb-count').textContent = `Ответы · ${kb.length}`;
+  $('kb-list').innerHTML = kb.length ? kb.map(e => e.id === kbEdit
+    ? `<div class="kb-item" data-id="${e.id}"><div class="kb-edit"><input type="text" class="kb-t" value="${esc(e.title)}" maxlength="120" aria-label="Тема"><textarea class="kb-x" rows="3" maxlength="1000" aria-label="Ответ клиенту">${esc(e.text)}</textarea><p class="err" hidden></p><div class="row"><button type="button" class="btn btn-sm" data-kb="save">Сохранить</button><button type="button" class="btn btn-sm btn-ghost" data-kb="cancel">Отмена</button></div></div></div>`
+    : `<div class="kb-item" data-id="${e.id}"><div style="min-width:0"><b>${esc(e.title)}</b><p>${esc(e.text)}</p><small>Изменено ${esc(e.updated_at)}</small></div><div class="kb-actions"><button type="button" class="btn btn-sm btn-ghost" data-kb="edit">Изменить</button><button type="button" class="btn btn-sm ${kbConfirm === e.id ? 'btn-danger' : 'btn-ghost'}" data-kb="del">${kbConfirm === e.id ? 'Точно удалить?' : 'Удалить'}</button></div></div>`).join('')
+    : `<div class="empty">${ICON('book')}<b>База знаний пуста</b><span>Добавьте первый ответ выше — агент начнёт им пользоваться сразу.</span></div>`;
+}
+$('kb-list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-kb]'); if (!b) return;
+  const item = b.closest('.kb-item'), id = +item.dataset.id, act = b.dataset.kb;
+  if (act === 'edit'){ kbEdit = id; kbConfirm = null; renderKnowledge(); $('kb-list').querySelector(`[data-id="${id}"] .kb-x`)?.focus(); }
+  if (act === 'cancel'){ kbEdit = null; renderKnowledge(); }
+  if (act === 'save'){
+    const t = item.querySelector('.kb-t').value.trim(), x = item.querySelector('.kb-x').value.trim(), er = item.querySelector('.err');
+    const bad = kbCheck(t, x); if (bad){ er.textContent = bad; er.hidden = false; return; }
+    b.disabled = true;
+    try { const u = await api(`/api/faq/${id}`, {method: 'PUT', body: {title: t, text: x}}); kb = kb.map(k => k.id === id ? u : k); kbEdit = null; renderKnowledge(); }
+    catch (err){ er.textContent = err.message; er.hidden = false; b.disabled = false; }
+  }
+  if (act === 'del'){
+    if (kbConfirm !== id){ kbConfirm = id; renderKnowledge(); return; }
+    b.disabled = true;
+    try { await api(`/api/faq/${id}`, {method: 'DELETE'}); kb = kb.filter(k => k.id !== id); kbConfirm = null; renderKnowledge(); }
+    catch (err){ b.disabled = false; }
+  }
+});
+$('kb-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const er = $('kb-err'), t = $('kb-title').value.trim(), x = $('kb-text').value.trim(); er.hidden = true;
+  const bad = kbCheck(t, x); if (bad){ er.textContent = bad; er.hidden = false; return; }
+  try {
+    const n = await api('/api/faq', {body: {title: t, text: x}});
+    kb = [...kb, n].sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+    $('kb-title').value = ''; $('kb-text').value = ''; renderKnowledge();
+    const el = $('kb-list').querySelector(`[data-id="${n.id}"]`); if (el){ replay(el, 'm-rise'); el.scrollIntoView({block: 'nearest', behavior: motion ? 'smooth' : 'auto'}); }
+  } catch (err){ er.textContent = err.message; er.hidden = false; }
+});
+
 /* ---------- Журнал ---------- */
 async function loadAdmin(){
   const o = await api('/api/admin/overview'), m = o.metrics, c = o.company;
@@ -1162,7 +1235,7 @@ $('reset').addEventListener('click', async () => {
 });
 
 /* ---------- Маршрутизация ---------- */
-const VIEWS = {home:null, login:null, client:'client', manager:'manager', pricing:'owner', checkout:'owner', admin:'owner'};
+const VIEWS = {home:null, login:null, client:'client', manager:'manager', pricing:'owner', checkout:'owner', admin:'owner', knowledge:'owner'};
 const allowed = v => !VIEWS[v] || (me && VIEWS[v] === me.user.role);
 function show(v){
   Object.keys(VIEWS).forEach(n => $('view-'+n).hidden = n !== v);
@@ -1188,6 +1261,7 @@ async function route(){
     if (v === 'pricing') await loadPricing();
     if (v === 'checkout') renderCheckout();
     if (v === 'admin') await loadAdmin();
+    if (v === 'knowledge') await loadKnowledge();
   } catch (e) { console.error(e); }
 }
 window.addEventListener('hashchange', route);
