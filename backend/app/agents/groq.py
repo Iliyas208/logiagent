@@ -5,6 +5,7 @@ ANTHROPIC_API_KEY, or when AGENT_MODE=groq.
 """
 import json
 import os
+import time
 
 import httpx
 
@@ -17,16 +18,39 @@ class GroqError(Exception):
     pass
 
 
+RETRY_STATUS = {429, 500, 502, 503, 504}
+RETRIES = 2          # extra attempts after the first one
+MAX_WAIT = 5.0       # seconds; longer Retry-After values are not worth keeping a client waiting
+
+
+def _wait(attempt: int, response=None) -> float:
+    """Back-off before the next attempt: Retry-After if the API sent it, else 0.5 s, 1.5 s."""
+    if response is not None:
+        try:
+            return min(MAX_WAIT, float(response.headers.get("retry-after", "")))
+        except ValueError:
+            pass
+    return 0.5 * (3 ** attempt)
+
+
 def _post(body: dict) -> dict:
     # Groq sits behind Cloudflare, which rejects some default client user agents.
     headers = {"authorization": "Bearer " + os.getenv("GROQ_API_KEY", ""), "user-agent": "logiagent/0.2"}
-    try:
-        r = httpx.post(URL, json={"model": config.groq_model(), **body}, headers=headers, timeout=60)
-    except httpx.HTTPError as e:
-        raise GroqError(f"network: {e}") from None
-    if r.status_code != 200:
-        raise GroqError(f"HTTP {r.status_code}: {r.text[:300]}")
-    return r.json()
+    for attempt in range(RETRIES + 1):
+        last = attempt == RETRIES
+        try:
+            r = httpx.post(URL, json={"model": config.groq_model(), **body}, headers=headers, timeout=60)
+        except httpx.HTTPError as e:
+            if last:
+                raise GroqError(f"network: {e}") from None
+            time.sleep(_wait(attempt))
+            continue
+        if r.status_code == 200:
+            return r.json()
+        if r.status_code not in RETRY_STATUS or last:
+            raise GroqError(f"HTTP {r.status_code}: {r.text[:300]}")
+        time.sleep(_wait(attempt, r))
+    raise GroqError("no attempts left")
 
 
 def extract(system: str, user: str, schema: dict) -> dict:

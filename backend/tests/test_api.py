@@ -228,8 +228,9 @@ def test_live_stripe_key_is_rejected(monkeypatch):
 # ---------- Groq (free provider) ----------
 
 class FakeHttpResponse:
-    def __init__(self, data, code=200):
+    def __init__(self, data, code=200, headers=None):
         self.status_code, self._data, self.text = code, data, json.dumps(data)
+        self.headers = headers or {}
 
     def json(self):
         return self._data
@@ -312,3 +313,31 @@ def test_complaint_in_chat_goes_to_manager(client):
     assert r["ml"]["intent"] == "complaint" and r["escalated"]
     log = client.get("/api/admin/overview", headers=login(client, "owner")).json()["log"]
     assert any("жалоба клиента (ML" in e["action"] for e in log)
+
+
+def test_groq_retries_temporary_errors(monkeypatch):
+    from app.agents import groq
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_fake")
+    waits = []
+    monkeypatch.setattr(groq.time, "sleep", waits.append)
+    answers = [groq.httpx.ConnectError("reset"), FakeHttpResponse({"error": "busy"}, 429, {"retry-after": "2"}),
+               FakeHttpResponse({"choices": [{"message": {"content": "{\"ok\": true}"}}]})]
+
+    def fake_post(*a, **k):
+        x = answers.pop(0)
+        if isinstance(x, Exception):
+            raise x
+        return x
+    monkeypatch.setattr(groq.httpx, "post", fake_post)
+    assert groq.extract("system", "user", {}) == {"ok": True}
+    assert waits == [0.5, 2.0]  # back-off after the network error, then the server's Retry-After
+
+
+def test_groq_gives_up_after_retries(monkeypatch):
+    from app.agents import groq
+    monkeypatch.setattr(groq.time, "sleep", lambda s: None)
+    calls = []
+    monkeypatch.setattr(groq.httpx, "post", lambda *a, **k: calls.append(1) or FakeHttpResponse({"error": "down"}, 503))
+    with pytest.raises(groq.GroqError):
+        groq.extract("system", "user", {})
+    assert len(calls) == groq.RETRIES + 1
