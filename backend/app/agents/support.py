@@ -52,10 +52,11 @@ STATUS_RU = {"auto": "создана автоматически, ждёт под
              "transit": "в пути"}
 
 
-def search_faq(query: str) -> list[dict]:
+def search_faq(query: str, entries=None) -> list[dict]:
+    """Keyword search over (title, text) pairs: the company's knowledge base, or FAQ if none is given."""
     words = {w[:5] for w in re.findall(r"[а-яёa-z]+", query.lower()) if len(w) > 2}
     scored = []
-    for title, text in FAQ:
+    for title, text in (FAQ if entries is None else entries):
         doc = {w[:5] for w in re.findall(r"[а-яёa-z]+", (title + " " + text).lower())}
         hits = len(words & doc)
         if hits:
@@ -69,14 +70,14 @@ def request_info(r) -> dict:
             "date": r.date, "status": STATUS_RU.get(r.status, r.status), "eta": r.eta, "review_reason": r.reason}
 
 
-def run_tool(name: str, args: dict, requests: list, escalate) -> str:
+def run_tool(name: str, args: dict, requests: list, escalate, faq=None) -> str:
     if name == "get_request":
         r = next((x for x in requests if x.id == args.get("request_id")), None)
         return json.dumps(request_info(r) if r else {"error": "Заявка не найдена среди заявок этого клиента"}, ensure_ascii=False)
     if name == "list_my_requests":
         return json.dumps([request_info(r) for r in requests], ensure_ascii=False)
     if name == "search_faq":
-        return json.dumps(search_faq(args.get("query", "")) or [{"error": "Ничего не найдено"}], ensure_ascii=False)
+        return json.dumps(search_faq(args.get("query", ""), faq) or [{"error": "Ничего не найдено"}], ensure_ascii=False)
     if name == "escalate_to_manager":
         escalate(args.get("reason", ""))
         return json.dumps({"ok": True, "message": "Вопрос передан менеджеру, он ответит в течение 30 минут"}, ensure_ascii=False)
@@ -101,13 +102,13 @@ def clean_history(history: list) -> list:
     return out
 
 
-def answer(question: str, history: list, requests: list, escalate) -> dict:
+def answer(question: str, history: list, requests: list, escalate, faq=None) -> dict:
     used = []
     if config.llm_enabled():
         try:
             if config.provider() == "groq":
-                return _groq_answer(question, history, requests, escalate, used)
-            return _llm_answer(question, history, requests, escalate, used)
+                return _groq_answer(question, history, requests, escalate, used, faq)
+            return _llm_answer(question, history, requests, escalate, used, faq)
         except (anthropic.APIError, groq.GroqError) as e:
             log.warning("LLM unavailable, falling back to rules: %s", e)
             mode = "rules (LLM недоступна)"
@@ -117,7 +118,7 @@ def answer(question: str, history: list, requests: list, escalate) -> dict:
     return {"reply": text, "confidence": conf, "tools": [], "mode": mode, "escalated": False}
 
 
-def _groq_answer(question, history, requests, escalate, used) -> dict:
+def _groq_answer(question, history, requests, escalate, used, faq=None) -> dict:
     escalated = {"flag": False}
 
     def do_escalate(reason):
@@ -126,7 +127,7 @@ def _groq_answer(question, history, requests, escalate, used) -> dict:
 
     def tool(name, args):
         used.append({"name": name, "input": args})
-        return run_tool(name, args, requests, do_escalate)
+        return run_tool(name, args, requests, do_escalate, faq)
 
     messages = clean_history(history) + [{"role": "user", "content": question[:2000]}]
     reply = groq.tool_loop(SYSTEM, messages, TOOLS, tool, MAX_STEPS)
@@ -138,7 +139,7 @@ def _groq_answer(question, history, requests, escalate, used) -> dict:
             "mode": f"llm:{config.model_name()}", "escalated": escalated["flag"]}
 
 
-def _llm_answer(question, history, requests, escalate, used) -> dict:
+def _llm_answer(question, history, requests, escalate, used, faq=None) -> dict:
     client = anthropic.Anthropic()
     escalated = {"flag": False}
 
@@ -168,7 +169,7 @@ def _llm_answer(question, history, requests, escalate, used) -> dict:
         for call in calls:
             used.append({"name": call.name, "input": call.input})
             results.append({"type": "tool_result", "tool_use_id": call.id,
-                            "content": run_tool(call.name, call.input or {}, requests, do_escalate)})
+                            "content": run_tool(call.name, call.input or {}, requests, do_escalate, faq)})
         messages.append({"role": "user", "content": results})
     reply = "\n".join(b.text for b in (response.content if response else []) if b.type == "text").strip()
     if not reply:

@@ -372,3 +372,25 @@ def test_rules_tricky_phrasings(text, expected):
 ])
 def test_rules_vehicle_and_negation(text, vehicle):
     assert rules.extract(text, TODAY)["vehicle_type"] == vehicle
+
+
+# ---------- knowledge base ----------
+
+def test_knowledge_base_is_seeded_and_used(client, monkeypatch):
+    with db._Session() as s:
+        entries = s.scalars(db.select(db.FaqEntry).where(db.FaqEntry.company_id == 1)).all()
+        assert len(entries) == len(support.FAQ)
+        next(e for e in entries if e.title == "Страхование груза").text = "Груз застрахован на сумму до 25 млн тенге."
+        s.commit()
+    from app.agents import groq
+    monkeypatch.setenv("AGENT_MODE", "groq")
+    replies = [
+        {"choices": [{"message": {"content": "", "tool_calls": [
+            {"id": "c1", "type": "function", "function": {"name": "search_faq", "arguments": "{\"query\": \"страховка груза\"}"}}]}}]},
+        {"choices": [{"message": {"content": "До 25 млн тенге."}}]},
+    ]
+    sent = []
+    monkeypatch.setattr(groq.httpx, "post", lambda url, json=None, **k: sent.append(json) or FakeHttpResponse(replies.pop(0)))
+    r = client.post("/api/support", headers=login(client, "client"), json={"message": "Сколько стоит страховка груза?"}).json()
+    assert r["reply"] == "До 25 млн тенге."
+    assert "25 млн" in sent[1]["messages"][-1]["content"]  # the agent read the edited database entry, not the code default

@@ -74,6 +74,16 @@ class Request(Base):
     urgent: Mapped[bool] = mapped_column(default=False, server_default=false())  # set by the ML urgency model
 
 
+class FaqEntry(Base):
+    """Knowledge base of a company: what the support agent may tell clients about terms and conditions."""
+    __tablename__ = "faq"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"))
+    title: Mapped[str] = mapped_column(String(120))
+    text: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+
 class LogEntry(Base):
     __tablename__ = "log"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -115,6 +125,16 @@ def init(url: str | None = None):
             seed(s)
             s.commit()
             sync_sequences(s)
+        seed_faq(s)
+
+
+def seed_faq(s: Session):
+    """Give every company the starter knowledge base once (also for databases created before the table existed)."""
+    from .agents.support import FAQ
+    for company in s.scalars(select(Company)):
+        if not s.scalar(select(FaqEntry.id).where(FaqEntry.company_id == company.id).limit(1)):
+            s.add_all(FaqEntry(company_id=company.id, title=t, text=x) for t, x in FAQ)
+    s.commit()
 
 
 def add_missing_columns(engine):

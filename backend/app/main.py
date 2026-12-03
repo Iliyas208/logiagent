@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from . import billing, config, db, ml
 from .agents import intake, support
 from .agents.geo import rank_carriers
-from .db import AuthToken, Carrier, Company, LogEntry, Request, User
+from .db import AuthToken, Carrier, Company, FaqEntry, LogEntry, Request, User
 
 logging.basicConfig(level=logging.INFO)
 
@@ -208,7 +208,8 @@ def support_chat(body: SupportIn, user: User = Depends(role("client")), s: Sessi
                        action=f"Вопрос передан менеджеру: {reason}"[:300]))
 
     topic = ml.classify(body.message)
-    result = support.answer(body.message, body.history, requests, escalate)
+    faq = [(e.title, e.text) for e in s.scalars(select(FaqEntry).where(FaqEntry.company_id == user.company_id))]
+    result = support.answer(body.message, body.history, requests, escalate, faq)
     if topic and topic["intent"] == "complaint" and topic["intent_conf"] >= ml.COMPLAINT_ESCALATE and not result["escalated"]:
         escalate(f"жалоба клиента (ML, {topic['intent_conf']:.0%})")
         result["escalated"] = True
