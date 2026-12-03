@@ -973,7 +973,7 @@ function resultHTML(r, ml){
   const hint = ml && ml.intent !== 'request' && ml.intent_conf >= .6
     ? `<div class="note">${ICON('info')}<div><b>ML: похоже, это не заявка, а «${esc(ml.intent_label)}».</b> С таким вопросом лучше обратиться к агенту поддержки — кнопка «Спросить агента».</div></div>` : '';
   return `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${r.urgent ? urgentPill() : ''}${modeBadge(r.agent_mode)}${pill(st[1], st[0])}</div></div>
-    <div class="card-b stack">${back}${hint}${fieldsHTML(r)}${meterHTML(r.confidence, thr)}${carriers}</div>`;
+    <div class="card-b stack">${back}${hint}${fieldsHTML(r)}${meterHTML(r.confidence, thr)}${carriers}</div>${r.text ? `<div class="card-f"><span class="hint">Нужна такая же перевозка?</span><button type="button" class="btn btn-sm btn-secondary" data-repeat="${r.id}">Повторить заявку</button></div>` : ''}`;
 }
 const urgentPill = () => `<span class="pill b-bad" title="Срочность определил ML-классификатор">Срочно</span>`;
 function emptyResult(){
@@ -1012,6 +1012,14 @@ function openRequest(id){
 }
 $('my-list').addEventListener('click', e => { if (e.target.closest('button')) return; const tr = e.target.closest('.req-row'); if (tr) openRequest(+tr.dataset.req); });
 $('my-list').addEventListener('keydown', e => { const tr = e.target.closest('.req-row'); if (tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openRequest(+tr.dataset.req); } });
+$('agent-out').addEventListener('click', e => {
+  const b = e.target.closest('[data-repeat]'); if (!b) return;
+  const r = myRequests.get(+b.dataset.repeat); if (!r || !r.text) return;
+  const ta = $('req-text'); ta.value = r.text; $('req-err').hidden = true;
+  ta.scrollIntoView({block: 'center', behavior: motion ? 'smooth' : 'auto'});
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  if (motion) replay(ta.closest('.card'), 'm-rise');
+});
 async function sendRequest(){
   const text = $('req-text').value.trim(), err = $('req-err'); err.hidden = true;
   if (text.length < 8){ err.textContent = 'Опишите груз: откуда, куда, вес и когда.'; err.hidden = false; return; }
