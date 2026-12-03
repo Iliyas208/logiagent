@@ -772,6 +772,7 @@ const money = n => n.toLocaleString('ru-RU') + ' тг';
 const wtxt = w => String(w).replace('.', ',') + ' т';
 const fdate = (d, deadline) => { if (!d) return null; const [y,m,dd] = d.split('-'); return (deadline ? 'до ' : '') + `${dd}.${m}.${y}`; };
 const initials = s => String(s || '').replace(/[«»"]/g, '').split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase() || '?';
+const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 const pill = (cls, text) => `<span class="pill ${cls}">${text}</span>`;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
@@ -934,7 +935,7 @@ async function loadMe(){ me = token ? await api('/api/me').catch(() => null) : n
 function fieldsHTML(r){
   const v = (x, txt) => x ? `<dd>${esc(txt ?? x)}</dd>` : `<dd class="miss">не найдено</dd>`;
   return `<dl class="dl">
-    <dt>Маршрут</dt>${r.origin && r.destination ? `<dd>${esc(r.origin)} → ${esc(r.destination)}${r.km ? ` <span class="muted num">· ${r.km.toLocaleString('ru-RU')} км</span>` : ''}</dd>` : `<dd class="miss">${esc(r.origin || r.destination || 'не найден')}${(r.origin||r.destination)?' · нужен второй город':''}</dd>`}
+    <dt>Маршрут</dt>${r.origin && r.destination ? `<dd>${esc(r.origin)} → ${esc(r.destination)}${r.km ? ` <span class="muted num">· ${r.km.toLocaleString('ru-RU')} км${r.days ? ` · ≈ ${r.days} ${plural(r.days, 'день', 'дня', 'дней')} в пути` : ''}</span>` : ''}</dd>` : `<dd class="miss">${esc(r.origin || r.destination || 'не найден')}${(r.origin||r.destination)?' · нужен второй город':''}</dd>`}
     <dt>Вес груза</dt>${v(r.weight_t != null, r.weight_t != null ? wtxt(r.weight_t) : '')}
     <dt>Срок</dt>${v(fdate(r.date, r.deadline))}
     <dt>Тип машины</dt>${r.vehicle ? `<dd>${esc(r.vehicle)}${r.vehicle_guess?' <span class="guess">· по весу</span>':''}</dd>` : `<dd class="miss">не найден</dd>`}

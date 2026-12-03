@@ -50,6 +50,14 @@ def vehicle_for_weight(weight_t: float) -> str:
     return "Тентованная фура, 20 т"
 
 
+KM_PER_DAY = 600  # a truck with one driver; the same figure the knowledge base gives clients
+
+
+def transit_days(km: int | None) -> int | None:
+    """Rough time on the road in days, at least one."""
+    return max(1, math.ceil(km / KM_PER_DAY)) if km else None
+
+
 def rank_carriers(carriers, origin, destination, vehicle):
     """Top-3 carriers by a mix of price (60%) and reliability (40%). Returns (km, list) or (None, None)."""
     km = distance_km(origin, destination)

@@ -458,3 +458,11 @@ def test_return_requires_note_and_client_sees_it(client):
     assert mine[1055]["manager_note"] == "Укажите улицу и дом выгрузки"
     reply = client.post("/api/support", headers=c, json={"message": "что с заявкой 1055?"}).json()["reply"]
     assert "Укажите улицу и дом выгрузки" in reply
+
+
+def test_transit_days_from_distance(client):
+    from app.agents.geo import transit_days
+    assert (transit_days(None), transit_days(150), transit_days(600), transit_days(1186)) == (None, 1, 1, 2)
+    req = client.post("/api/requests", headers=login(client, "client"),
+                      json={"text": "12 тонн из Алматы в Астану до 25 ноября, тент, ул. Абая, 5"}).json()["request"]
+    assert req["days"] == 2

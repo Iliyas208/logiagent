@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from . import billing, config, db, ml
 from .agents import intake, support
-from .agents.geo import rank_carriers
+from .agents.geo import rank_carriers, transit_days
 from .db import AuthToken, Carrier, Company, FaqEntry, LogEntry, Request, User
 
 logging.basicConfig(level=logging.INFO)
@@ -102,7 +102,7 @@ def request_out(r: Request) -> dict:
     return {"id": r.id, "text": r.text, "origin": r.origin, "destination": r.destination, "weight_t": r.weight_t,
             "date": r.date, "deadline": r.deadline, "vehicle": r.vehicle, "vehicle_guess": r.vehicle_guess,
             "address": r.address, "cargo": r.cargo, "confidence": r.confidence, "status": r.status,
-            "reason": r.reason, "agent_mode": r.agent_mode, "carriers": r.carriers, "km": r.km, "eta": r.eta,
+            "reason": r.reason, "agent_mode": r.agent_mode, "carriers": r.carriers, "km": r.km, "days": transit_days(r.km), "eta": r.eta,
             "kind": r.kind, "doc": r.doc, "urgent": r.urgent, "manager_note": r.manager_note, "created_at": r.created_at.isoformat(timespec="minutes")}
 
 
