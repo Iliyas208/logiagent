@@ -163,6 +163,8 @@ textarea:focus,input:focus{outline:none;border-color:var(--brand);box-shadow:0 0
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{height:28px;padding:0 10px;border:1px solid var(--line);background:var(--subtle);border-radius:999px;font-size:12.5px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:var(--line-2);background:var(--hover);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.chip .n{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
 .divider{height:1px;background:var(--line);border:0;margin:0}
 .empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 20px;text-align:center;color:var(--muted)}
 .empty svg{width:28px;height:28px;color:var(--faint);stroke-width:1.5}
@@ -618,7 +620,7 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
       <div class="card" id="agent-out" aria-live="polite"></div>
     </div>
     <div class="card gap-lg">
-      <div class="card-h"><h2 class="card-title">Мои заявки</h2></div>
+      <div class="card-h"><h2 class="card-title">Мои заявки</h2><div class="chips" id="my-filter" role="group" aria-label="Фильтр по статусу"></div></div>
       <div id="my-list"></div>
     </div>
   </div>
@@ -981,14 +983,24 @@ function emptyResult(){
 function renderQuota(c){ if (c) $('quota').textContent = `Тариф ${c.plan_name}: ${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок`; }
 async function loadClient(){
   renderQuota(me.company);
-  const list = await api('/api/requests');
-  myRequests = new Map(list.map(r => [r.id, r]));
+  const all = await api('/api/requests');
+  myRequests = new Map(all.map(r => [r.id, r]));
+  renderMyList();
+}
+const MY_FILTERS = [['all', 'Все', () => true], ['work', 'В работе', r => ['auto', 'confirmed', 'transit'].includes(r.status)],
+  ['review', 'На проверке', r => r.status === 'review'], ['returned', 'Нужно уточнение', r => r.status === 'returned'], ['cancelled', 'Отменены', r => r.status === 'cancelled']];
+let myFilter = 'all';
+function renderMyList(){
+  const all = [...myRequests.values()];
+  $('my-filter').innerHTML = MY_FILTERS.map(([k, t, f]) => { const n = all.filter(f).length; return k !== 'all' && !n ? '' : `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === myFilter}">${t}<span class="n">${n}</span></button>`; }).join('');
+  const list = all.filter(MY_FILTERS.find(([k]) => k === myFilter)[2]);
   $('my-list').innerHTML = list.length ? `<div class="tbl-wrap"><table><thead><tr><th>№</th><th>Маршрут</th><th class="t-right">Вес</th><th>Срок</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r => {
     const st = STATUS[r.status] || [r.status,'b-ink'];
     return `<tr class="req-row" data-req="${r.id}" tabindex="0" aria-label="Открыть заявку ${r.id}"><td class="mono">#${r.id}</td><td>${esc(r.origin||'—')} → ${esc(r.destination||'—')}${r.status === 'returned' && r.manager_note ? `<div class="mgr-note">Менеджер: ${esc(r.manager_note)}</div>` : ''}</td><td class="t-right num">${r.weight_t!=null?wtxt(r.weight_t):'—'}</td><td class="num">${esc(fdate(r.date, r.deadline) || '—')}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${pill(st[1], st[0])}${r.urgent ? urgentPill() : ''}</span></td><td class="t-right"><button type="button" class="btn btn-sm btn-ghost" data-open-chat="Где заявка № ${r.id}?" data-send="1" aria-label="Спросить агента о заявке ${r.id}">Спросить</button></td></tr>`;
-  }).join('')}</tbody></table></div>` : `<div class="empty">${ICON('inbox')}<b>Заявок пока нет</b><span>Отправьте первую заявку агенту.</span></div>`;
+  }).join('')}</tbody></table></div>` : `<div class="empty">${ICON('inbox')}<b>${myFilter === 'all' ? 'Заявок пока нет' : 'В этой группе заявок нет'}</b><span>${myFilter === 'all' ? 'Отправьте первую заявку агенту.' : 'Выберите другой фильтр.'}</span></div>`;
   stagger($('my-list'), 'tbody tr', 30, 150);
 }
+$('my-filter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; myFilter = b.dataset.f; renderMyList(); });
 let myRequests = new Map();
 function openRequest(id){
   const r = myRequests.get(id); if (!r) return;
