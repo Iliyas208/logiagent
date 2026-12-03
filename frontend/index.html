@@ -104,6 +104,9 @@ body.is-app .nav{display:flex;flex-direction:column;gap:2px}
 body.is-app .side-foot{flex-direction:column;align-items:stretch;gap:12px;margin:auto 0 0;padding-top:14px;border-top:1px solid var(--line)}
 body.is-app .agent{padding:0 8px}
 body.is-app .who{justify-content:space-between;padding:0 4px}
+body.is-app .side-foot{position:relative}
+body.is-app .theme-btn{position:absolute;top:10px;right:4px}
+@media (max-width:960px){body.is-app .theme-btn{position:static}}
 body.is-app .land-only{display:none!important}
 body.is-app main{margin-left:var(--side)}
 body.is-app .site-foot{display:none}
@@ -466,6 +469,7 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
 </style>
 </head>
 <body>
+<script>try { const t = localStorage.getItem('logiagent-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></symbol>
@@ -482,6 +486,9 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
 </svg>
 
@@ -500,6 +507,7 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
     <div class="side-foot">
       <span class="agent" id="agent-badge"></span>
       <div class="who" id="who"></div>
+      <button type="button" class="icon-btn theme-btn" id="theme-btn"></button>
     </div>
   </div>
 </header>
@@ -783,6 +791,21 @@ const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a 
 const pill = (cls, text) => `<span class="pill ${cls}">${text}</span>`;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+/* ---------- theme: system → light → dark ---------- */
+const THEMES = {system: ['monitor', 'Тема: как в системе'], light: ['sun', 'Тема: светлая'], dark: ['moon', 'Тема: тёмная']};
+function themeNow(){ return document.documentElement.dataset.theme || 'system'; }
+function renderThemeBtn(){
+  const [icon, label] = THEMES[themeNow()], b = $('theme-btn');
+  b.innerHTML = `<svg class="i"><use href="#i-${icon}"/></svg>`; b.title = label; b.setAttribute('aria-label', label + '. Нажмите, чтобы сменить');
+}
+$('theme-btn').addEventListener('click', () => {
+  const next = {system: 'light', light: 'dark', dark: 'system'}[themeNow()];
+  if (next === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
+  try { next === 'system' ? localStorage.removeItem('logiagent-theme') : localStorage.setItem('logiagent-theme', next); } catch (e) {}
+  renderThemeBtn();
+});
+renderThemeBtn();
 
 /* ---------- motion helpers ---------- */
 const motion = !reduce;
