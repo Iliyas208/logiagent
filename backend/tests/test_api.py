@@ -409,3 +409,38 @@ def test_head_edits_knowledge_base(client):
     assert client.delete(f"/api/faq/{new['id']}", headers=h).status_code == 404
     log = client.get("/api/admin/overview", headers=h).json()["log"]
     assert any("добавлен ответ «Негабаритный груз»" in e["action"] for e in log)
+
+
+# ---------- support agent cancels a request ----------
+
+def _req(id_, status):
+    return SimpleNamespace(id=id_, status=status, origin="A", destination="B", weight_t=1, date=None, eta=None, reason=None)
+
+
+def test_cancel_tool_rules():
+    done = []
+    reqs = [_req(1056, "auto"), _req(1042, "transit")]
+    run = lambda args: json.loads(support.run_tool("cancel_request", args, reqs, lambda r: None, None, done.append))
+    assert "подтверждение" in run({"request_id": 1056, "confirmed": False})["error"]
+    assert "нельзя" in run({"request_id": 1042, "confirmed": True})["error"]
+    assert "не найдена" in run({"request_id": 9999, "confirmed": True})["error"]
+    assert done == []
+    assert run({"request_id": 1056, "confirmed": True})["ok"] and [r.id for r in done] == [1056]
+
+
+def test_support_agent_cancels_after_confirmation(client, monkeypatch):
+    from app.agents import groq
+    h = login(client, "client")
+    rid = client.post("/api/requests", headers=h, json={"text": "12 тонн из Алматы в Астану до 25 ноября, тент, ул. Абая, 5"}).json()["request"]["id"]
+    monkeypatch.setenv("AGENT_MODE", "groq")
+    replies = [
+        {"choices": [{"message": {"content": "", "tool_calls": [{"id": "c1", "type": "function", "function": {
+            "name": "cancel_request", "arguments": json.dumps({"request_id": rid, "confirmed": True})}}]}}]},
+        {"choices": [{"message": {"content": f"Заявка № {rid} отменена."}}]},
+    ]
+    monkeypatch.setattr(groq.httpx, "post", lambda *a, **k: FakeHttpResponse(replies.pop(0)))
+    history = [{"role": "user", "content": f"Отмените заявку {rid}"}, {"role": "assistant", "content": f"Отменить заявку № {rid}? Ответьте «да»."}]
+    r = client.post("/api/support", headers=h, json={"message": "да, отменить", "history": history}).json()
+    assert r["tools"][0]["name"] == "cancel_request"
+    mine = {x["id"]: x["status"] for x in client.get("/api/requests", headers=h).json()}
+    assert mine[rid] == "cancelled"

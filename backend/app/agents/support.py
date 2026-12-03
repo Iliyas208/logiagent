@@ -18,7 +18,8 @@ MAX_STEPS = 6
 SYSTEM = """Ты агент поддержки транспортной компании LogiAgent. Отвечаешь клиенту на русском, коротко и по делу (1–3 предложения).
 Данные о заявках и ответы на общие вопросы бери только из инструментов. Ничего не выдумывай: если данных нет, скажи об этом.
 Если клиент недоволен, просит человека, или ты не можешь ответить по данным, вызови escalate_to_manager и скажи клиенту, что вопрос передан менеджеру.
-Клиент видит только свои заявки; номера заявок четырёхзначные, например 1042."""
+Клиент видит только свои заявки; номера заявок четырёхзначные, например 1042.
+Отменить заявку можно только по явной просьбе клиента: сначала назови номер и маршрут и спроси подтверждение. Вызывай cancel_request с confirmed=true, только когда клиент ответил согласием в этом разговоре."""
 
 TOOLS = [
     {"name": "get_request", "strict": True,
@@ -32,6 +33,12 @@ TOOLS = [
      "description": "Поиск в базе знаний компании: тарифы, сроки доставки, документы, страхование груза, отмена заявки, оплата.",
      "input_schema": {"type": "object", "properties": {"query": {"type": "string"}},
                       "required": ["query"], "additionalProperties": False}},
+    {"name": "cancel_request", "strict": True,
+     "description": "Отменить заявку клиента. Только после того, как клиент явно подтвердил отмену в этом разговоре. Заявку в пути отменить нельзя.",
+     "input_schema": {"type": "object", "properties": {
+         "request_id": {"type": "integer", "description": "Номер заявки"},
+         "confirmed": {"type": "boolean", "description": "true, только если клиент явно подтвердил отмену"}},
+         "required": ["request_id", "confirmed"], "additionalProperties": False}},
     {"name": "escalate_to_manager", "strict": True,
      "description": "Передать вопрос клиента менеджеру с кратким описанием причины.",
      "input_schema": {"type": "object", "properties": {"reason": {"type": "string"}},
@@ -49,7 +56,7 @@ FAQ = [
 
 STATUS_RU = {"auto": "создана автоматически, ждёт подтверждения перевозчика", "review": "на проверке у менеджера",
              "confirmed": "подтверждена менеджером, ждёт погрузки", "returned": "возвращена клиенту на уточнение",
-             "transit": "в пути"}
+             "transit": "в пути", "cancelled": "отменена"}
 
 
 def search_faq(query: str, entries=None) -> list[dict]:
@@ -70,7 +77,22 @@ def request_info(r) -> dict:
             "date": r.date, "status": STATUS_RU.get(r.status, r.status), "eta": r.eta, "review_reason": r.reason}
 
 
-def run_tool(name: str, args: dict, requests: list, escalate, faq=None) -> str:
+CANCELLABLE = {"auto", "review", "returned", "confirmed"}
+
+
+def cancel_tool(args: dict, requests: list, cancel) -> dict:
+    r = next((x for x in requests if x.id == args.get("request_id")), None)
+    if not r:
+        return {"error": "Заявка не найдена среди заявок этого клиента"}
+    if r.status not in CANCELLABLE:
+        return {"error": f"Заявку нельзя отменить: она {STATUS_RU.get(r.status, r.status)}. Предложи передать вопрос менеджеру."}
+    if args.get("confirmed") is not True or cancel is None:
+        return {"error": "Сначала спроси клиента и получи явное подтверждение отмены"}
+    cancel(r)
+    return {"ok": True, "message": f"Заявка № {r.id} отменена"}
+
+
+def run_tool(name: str, args: dict, requests: list, escalate, faq=None, cancel=None) -> str:
     if name == "get_request":
         r = next((x for x in requests if x.id == args.get("request_id")), None)
         return json.dumps(request_info(r) if r else {"error": "Заявка не найдена среди заявок этого клиента"}, ensure_ascii=False)
@@ -78,6 +100,8 @@ def run_tool(name: str, args: dict, requests: list, escalate, faq=None) -> str:
         return json.dumps([request_info(r) for r in requests], ensure_ascii=False)
     if name == "search_faq":
         return json.dumps(search_faq(args.get("query", ""), faq) or [{"error": "Ничего не найдено"}], ensure_ascii=False)
+    if name == "cancel_request":
+        return json.dumps(cancel_tool(args, requests, cancel), ensure_ascii=False)
     if name == "escalate_to_manager":
         escalate(args.get("reason", ""))
         return json.dumps({"ok": True, "message": "Вопрос передан менеджеру, он ответит в течение 30 минут"}, ensure_ascii=False)
@@ -102,13 +126,13 @@ def clean_history(history: list) -> list:
     return out
 
 
-def answer(question: str, history: list, requests: list, escalate, faq=None) -> dict:
+def answer(question: str, history: list, requests: list, escalate, faq=None, cancel=None) -> dict:
     used = []
     if config.llm_enabled():
         try:
             if config.provider() == "groq":
-                return _groq_answer(question, history, requests, escalate, used, faq)
-            return _llm_answer(question, history, requests, escalate, used, faq)
+                return _groq_answer(question, history, requests, escalate, used, faq, cancel)
+            return _llm_answer(question, history, requests, escalate, used, faq, cancel)
         except (anthropic.APIError, groq.GroqError) as e:
             log.warning("LLM unavailable, falling back to rules: %s", e)
             mode = "rules (LLM недоступна)"
@@ -118,7 +142,7 @@ def answer(question: str, history: list, requests: list, escalate, faq=None) -> 
     return {"reply": text, "confidence": conf, "tools": [], "mode": mode, "escalated": False}
 
 
-def _groq_answer(question, history, requests, escalate, used, faq=None) -> dict:
+def _groq_answer(question, history, requests, escalate, used, faq=None, cancel=None) -> dict:
     escalated = {"flag": False}
 
     def do_escalate(reason):
@@ -127,7 +151,7 @@ def _groq_answer(question, history, requests, escalate, used, faq=None) -> dict:
 
     def tool(name, args):
         used.append({"name": name, "input": args})
-        return run_tool(name, args, requests, do_escalate, faq)
+        return run_tool(name, args, requests, do_escalate, faq, cancel)
 
     messages = clean_history(history) + [{"role": "user", "content": question[:2000]}]
     reply = groq.tool_loop(SYSTEM, messages, TOOLS, tool, MAX_STEPS)
@@ -139,7 +163,7 @@ def _groq_answer(question, history, requests, escalate, used, faq=None) -> dict:
             "mode": f"llm:{config.model_name()}", "escalated": escalated["flag"]}
 
 
-def _llm_answer(question, history, requests, escalate, used, faq=None) -> dict:
+def _llm_answer(question, history, requests, escalate, used, faq=None, cancel=None) -> dict:
     client = anthropic.Anthropic()
     escalated = {"flag": False}
 
@@ -169,7 +193,7 @@ def _llm_answer(question, history, requests, escalate, used, faq=None) -> dict:
         for call in calls:
             used.append({"name": call.name, "input": call.input})
             results.append({"type": "tool_result", "tool_use_id": call.id,
-                            "content": run_tool(call.name, call.input or {}, requests, do_escalate, faq)})
+                            "content": run_tool(call.name, call.input or {}, requests, do_escalate, faq, cancel)})
         messages.append({"role": "user", "content": results})
     reply = "\n".join(b.text for b in (response.content if response else []) if b.type == "text").strip()
     if not reply:

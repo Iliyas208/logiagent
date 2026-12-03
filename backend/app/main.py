@@ -209,7 +209,12 @@ def support_chat(body: SupportIn, user: User = Depends(role("client")), s: Sessi
 
     topic = ml.classify(body.message)
     faq = [(e.title, e.text) for e in s.scalars(select(FaqEntry).where(FaqEntry.company_id == user.company_id))]
-    result = support.answer(body.message, body.history, requests, escalate, faq)
+    def cancel(r: Request):
+        r.status = "cancelled"
+        s.add(LogEntry(company_id=user.company_id, agent="Агент поддержки", result="auto",
+                       action=f"Заявка № {r.id} отменена по просьбе клиента"))
+
+    result = support.answer(body.message, body.history, requests, escalate, faq, cancel)
     if topic and topic["intent"] == "complaint" and topic["intent_conf"] >= ml.COMPLAINT_ESCALATE and not result["escalated"]:
         escalate(f"жалоба клиента (ML, {topic['intent_conf']:.0%})")
         result["escalated"] = True
