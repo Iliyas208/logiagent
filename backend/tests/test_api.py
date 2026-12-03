@@ -341,3 +341,34 @@ def test_groq_gives_up_after_retries(monkeypatch):
     with pytest.raises(groq.GroqError):
         groq.extract("system", "user", {})
     assert len(calls) == groq.RETRIES + 1
+
+
+# ---------- tricky request phrasings (rule-based fallback) ----------
+
+TODAY = date(2026, 12, 3)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Нужно 1,5 тонны из Павлодара в Семей 10.12.2026", {"origin": "Павлодар", "destination": "Семей", "weight_t": 1.5, "date": "2026-12-10"}),
+    ("5т кирпича Тараз → Шымкент послезавтра", {"origin": "Тараз", "destination": "Шымкент", "weight_t": 5, "date": "2026-12-05"}),
+    ("Отправка в Астану из Караганды, 750 кг, 15 декабря", {"origin": "Караганда", "destination": "Астана", "weight_t": 0.75, "date": "2026-12-15"}),
+    ("Перевезти 3 тонны из Актау до Атырау 01.01", {"origin": "Актау", "destination": "Атырау", "date": "2027-01-01"}),
+    ("из Усть-Каменогорска в Алматы 20 т, тент", {"origin": "Усть-Каменогорск", "vehicle_type": "Тентованная фура, 20 т"}),
+    ("Груз 2000 кг из Кызылорды в Туркестан завтра", {"weight_t": 2, "date": "2026-12-04"}),
+    ("из астаны в алматы 8 т 31 декабря улица Абая 10", {"origin": "Астана", "destination": "Алматы", "unload_address": "улица Абая 10"}),
+])
+def test_rules_tricky_phrasings(text, expected):
+    f = rules.extract(text, TODAY)
+    assert {k: f[k] for k in expected} == expected
+
+
+@pytest.mark.parametrize("text, vehicle", [
+    ("Мука 12 тонн, Костанай - Петропавловск. Рефрижератор не нужен, бортовая.", "Бортовая платформа"),
+    ("без рефрижератора, тент 20т", "Тентованная фура, 20 т"),
+    ("реф не надо", None),
+    ("нужен рефрижератор на 3 т", "Рефрижератор"),
+    ("заморозка 5 т", "Рефрижератор"),
+    ("Нужна газель по Алматы, 900кг", "Газель, 1,5 т"),
+])
+def test_rules_vehicle_and_negation(text, vehicle):
+    assert rules.extract(text, TODAY)["vehicle_type"] == vehicle

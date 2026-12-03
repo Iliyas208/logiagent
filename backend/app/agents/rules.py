@@ -8,6 +8,17 @@ MONTHS = [("январ", 1), ("феврал", 2), ("март", 3), ("апрел"
           ("сентябр", 9), ("октябр", 10), ("ноябр", 11), ("декабр", 12), ("ма", 5)]
 
 
+VEHICLES = [(r"реф|холодил|заморо[зж]", "Рефрижератор"), (r"изотерм", "Изотермический фургон"),
+            (r"тент", "Тентованная фура, 20 т"), (r"бортов|открыт", "Бортовая платформа"),
+            (r"контейнер", "Контейнеровоз"), (r"газел", "Газель, 1,5 т")]
+
+
+def _negated(low: str, m) -> bool:
+    """«без рефрижератора», «не нужен реф», «рефрижератор не нужен» — the vehicle is ruled out, not asked for."""
+    before, after = low[max(0, m.start() - 12):m.start()], low[m.end():m.end() + 22]
+    return bool(re.search(r"(без|не нуж[а-яё]*|не надо)\s+$", before) or re.match(r"[а-яё]*\s+(не нуж|не надо|не требуется)", after))
+
+
 def _make_date(d: int, m: int, y: int | None, today: date) -> str | None:
     year = y or today.year
     try:
@@ -75,16 +86,10 @@ def extract(text: str, today: date | None = None) -> dict:
     elif "завтра" in low:
         f["date"] = (today + timedelta(days=1)).isoformat()
 
-    if re.search(r"реф|холодил|заморож", low):
-        f["vehicle_type"] = "Рефрижератор"
-    elif "изотерм" in low:
-        f["vehicle_type"] = "Изотермический фургон"
-    elif "тент" in low:
-        f["vehicle_type"] = "Тентованная фура, 20 т"
-    elif re.search(r"бортов|открыт", low):
-        f["vehicle_type"] = "Бортовая платформа"
-    elif "контейнер" in low:
-        f["vehicle_type"] = "Контейнеровоз"
+    for pattern, name in VEHICLES:
+        if any(not _negated(low, m) for m in re.finditer(pattern, low)):
+            f["vehicle_type"] = name
+            break
 
     am = re.search(r"(ул\.|улица|пр-т|пр\.|проспект|мкр\.?|микрорайон)\s*([^.;!?\n]+)", t, re.I)
     if am:
