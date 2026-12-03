@@ -921,9 +921,16 @@ function toast(msg, ms = 3500){
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), ms);
 }
 async function api(path, opts = {}){
-  const res = await fetch(path, {method: opts.method || (opts.body ? 'POST' : 'GET'),
-    headers: {'Content-Type':'application/json', ...(token ? {Authorization:'Bearer ' + token} : {})},
-    body: opts.body ? JSON.stringify(opts.body) : undefined});
+  let res;
+  try {
+    res = await fetch(path, {method: opts.method || (opts.body ? 'POST' : 'GET'),
+      headers: {'Content-Type':'application/json', ...(token ? {Authorization:'Bearer ' + token} : {})},
+      body: opts.body ? JSON.stringify(opts.body) : undefined});
+  } catch (e) {
+    const msg = 'Нет связи с сервером. Проверьте, что он запущен, и попробуйте ещё раз.';
+    toast(msg, 5000);
+    throw new Error(msg);
+  }
   let data = null; try { data = await res.json(); } catch (e) {}
   if (res.status === 401 && path !== '/api/login'){ setToken(null); me = null; renderWho(); location.hash = 'login'; }
   if (!res.ok){
@@ -1317,7 +1324,7 @@ async function loadAdmin(){
 $('log-csv').addEventListener('click', async () => {
   const btn = $('log-csv'); btn.disabled = true;
   try {
-    const res = await fetch('/api/admin/log.csv', {headers: {Authorization: 'Bearer ' + token}});
+    const res = await fetch('/api/admin/log.csv', {headers: {Authorization: 'Bearer ' + token}}).catch(() => { throw new Error('Нет связи с сервером.'); });
     if (!res.ok) throw new Error('Не удалось выгрузить журнал.');
     const url = URL.createObjectURL(await res.blob());
     const a = Object.assign(document.createElement('a'), {href: url, download: 'logiagent-log.csv'});
