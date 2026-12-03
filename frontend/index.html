@@ -137,6 +137,8 @@ body.is-app .site-foot{display:none}
 .stack-xs{display:flex;flex-direction:column;gap:2px;min-width:0}
 kbd{font-family:var(--f-mono);font-size:11px;padding:1px 5px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;background:var(--subtle);color:var(--ink-2)}
 @media (hover:none){.kbd-hint{display:none}}
+.msg strong{font-weight:600;color:var(--ink)}
+.msg .ic{font-family:var(--f-mono);font-size:.92em;padding:0 4px;border-radius:4px;background:var(--hover)}
 .hint.quota-warn{color:var(--warn);font-weight:500}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .card-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
@@ -1129,6 +1131,8 @@ async function sendRequest(){
     err.hidden = false;
   } finally { btn.disabled = !!me && me.company.used >= me.company.limit; }
 }
+// Agent replies may carry light Markdown: escape first, then turn **bold**, `code` and line breaks into markup.
+const richText = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code class="ic">$1</code>').replace(/\n/g, '<br>');
 function chatAdd(cls, html){
   const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html;
   $('chat-log').appendChild(d); $('chat-log').scrollTop = 1e6; return d;
@@ -1143,7 +1147,7 @@ $('chat-form').addEventListener('submit', async e => {
     const tools = r.tools.length ? `<div class="tools">${r.tools.map(t => `<code>${esc(t.name)}(${esc(Object.values(t.input||{}).join(', '))})</code>`).join('')}</div>` : '';
     const head = r.mode.startsWith('llm:') ? 'АГЕНТ ПОДДЕРЖКИ · ИИ' : 'АГЕНТ ПОДДЕРЖКИ · ПРАВИЛА';
     const topic = r.ml ? `<div class="topic">Тема (ML): ${esc(r.ml.intent_label)} · ${Math.round(r.ml.intent_conf * 100)}%${r.ml.urgent ? ' · срочно' : ''}</div>` : '';
-    pending.innerHTML = `<b>${head}${r.escalated ? ' · ПЕРЕДАНО МЕНЕДЖЕРУ' : ''}</b>${esc(r.reply)}${tools}${topic}`;
+    pending.innerHTML = `<b>${head}${r.escalated ? ' · ПЕРЕДАНО МЕНЕДЖЕРУ' : ''}</b>${richText(r.reply)}${tools}${topic}`;
     if (motion) pending.querySelectorAll('.tools code').forEach((c, i) => { c.style.setProperty('--d', (120 + i * 120) + 'ms'); replay(c, 'm-pop'); });
     $('chat-log').scrollTop = 1e6;
     chatHistory.push({role:'user', content:q}, {role:'assistant', content:r.reply});
