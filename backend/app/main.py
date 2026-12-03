@@ -147,6 +147,21 @@ def list_requests(user: User = Depends(current_user), s: Session = Depends(db.ge
     return [request_out(r) for r in s.scalars(q.limit(50))]
 
 
+@app.post("/api/requests/{rid}/cancel")
+def cancel_request(rid: int, user: User = Depends(role("client")), s: Session = Depends(db.get_session)):
+    """The client cancels their own request from its card; the same rules as the support agent's tool."""
+    r = s.get(Request, rid)
+    if not r or r.company_id != user.company_id or r.kind != "request" or (r.created_by != user.id and r.agent_mode != "seed"):
+        raise HTTPException(404, "Заявка не найдена")
+    if r.status not in support.CANCELLABLE:
+        raise HTTPException(409, "Эту заявку уже нельзя отменить" if r.status != "cancelled" else "Заявка уже отменена")
+    r.status = "cancelled"
+    s.add(LogEntry(company_id=user.company_id, agent=f"Клиент · {user.name}", result="manual",
+                   action=f"Заявка № {r.id} отменена клиентом"))
+    s.commit()
+    return request_out(r)
+
+
 # ---------- manager queue ----------
 
 @app.get("/api/queue")

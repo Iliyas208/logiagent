@@ -476,3 +476,15 @@ def test_log_csv_owner_only(client):
     lines = r.content.decode("utf-8-sig").strip().splitlines()
     assert lines[0] == "Время;Кто;Действие;Уверенность;Результат"
     assert len(lines) > 1
+
+
+def test_client_cancels_from_card(client):
+    h = login(client, "client")
+    rid = client.post("/api/requests", headers=h, json={"text": "12 тонн из Алматы в Астану до 25 ноября, тент, ул. Абая, 5"}).json()["request"]["id"]
+    assert client.post(f"/api/requests/{rid}/cancel", headers=login(client, "manager")).status_code == 403
+    r = client.post(f"/api/requests/{rid}/cancel", headers=h)
+    assert r.status_code == 200 and r.json()["status"] == "cancelled"
+    assert client.post(f"/api/requests/{rid}/cancel", headers=h).status_code == 409
+    assert client.post("/api/requests/99999/cancel", headers=h).status_code == 404
+    log = client.get("/api/admin/overview", headers=login(client, "owner")).json()["log"]
+    assert any(f"№ {rid} отменена клиентом" in e["action"] for e in log)

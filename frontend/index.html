@@ -116,6 +116,10 @@ body.is-app .site-foot{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r);border:1px solid transparent;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap;box-shadow:var(--shadow-sm);transition:background .15s,border-color .15s,opacity .15s}
 .btn:hover{opacity:.9}
 .btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--line-2)}
+.btn-bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn-ghost-bad{background:transparent;color:var(--bad);border-color:transparent}
+.btn-ghost-bad:hover{background:var(--bad-soft)}
+.row-gap{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .btn-secondary:hover{background:var(--hover);opacity:1}
 .btn-ghost{background:transparent;color:var(--ink-2);box-shadow:none}
 .btn-ghost:hover{background:var(--hover);opacity:1}
@@ -1012,7 +1016,7 @@ function resultHTML(r, ml){
   const hint = ml && ml.intent !== 'request' && ml.intent_conf >= .6
     ? `<div class="note">${ICON('info')}<div><b>ML: похоже, это не заявка, а «${esc(ml.intent_label)}».</b> С таким вопросом лучше обратиться к агенту поддержки — кнопка «Спросить агента».</div></div>` : '';
   return `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${r.urgent ? urgentPill() : ''}${modeBadge(r.agent_mode)}${pill(st[1], st[0])}</div></div>
-    <div class="card-b stack">${back}${hint}${fieldsHTML(r)}${meterHTML(r.confidence, thr)}${carriers}</div>${r.text ? `<div class="card-f"><span class="hint">Нужна такая же перевозка?</span><button type="button" class="btn btn-sm btn-secondary" data-repeat="${r.id}">Повторить заявку</button></div>` : ''}`;
+    <div class="card-b stack">${back}${hint}${fieldsHTML(r)}${meterHTML(r.confidence, thr)}${carriers}</div>${cardActions(r)}`;
 }
 const urgentPill = () => `<span class="pill b-bad" title="Срочность определил ML-классификатор">Срочно</span>`;
 function emptyResult(){
@@ -1049,6 +1053,14 @@ function renderMyList(){
 }
 $('my-filter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; myFilter = b.dataset.f; renderMyList(); });
 let myRequests = new Map();
+const CANCELLABLE = ['auto', 'review', 'returned', 'confirmed'];
+function cardActions(r){
+  const cancel = me && me.user.role === 'client' && CANCELLABLE.includes(r.status) && myRequests.has(r.id);
+  if (!r.text && !cancel) return '';
+  return `<div class="card-f"><span class="hint">${r.text ? 'Нужна такая же перевозка?' : ''}</span><div class="row-gap">
+    ${cancel ? `<button type="button" class="btn btn-sm btn-ghost-bad" data-cancel="${r.id}">Отменить</button>` : ''}
+    ${r.text ? `<button type="button" class="btn btn-sm btn-secondary" data-repeat="${r.id}">Повторить заявку</button>` : ''}</div></div>`;
+}
 function openRequest(id){
   const r = myRequests.get(id); if (!r) return;
   const out = $('agent-out');
@@ -1059,7 +1071,26 @@ function openRequest(id){
 }
 $('my-list').addEventListener('click', e => { if (e.target.closest('button')) return; const tr = e.target.closest('.req-row'); if (tr) openRequest(+tr.dataset.req); });
 $('my-list').addEventListener('keydown', e => { const tr = e.target.closest('.req-row'); if (tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openRequest(+tr.dataset.req); } });
-$('agent-out').addEventListener('click', e => {
+$('agent-out').addEventListener('click', async e => {
+  const c = e.target.closest('[data-cancel]');
+  if (c){
+    const id = +c.dataset.cancel, foot = c.closest('.card-f');
+    foot.innerHTML = `<span class="hint">Отменить заявку № ${id}? Машину для неё искать перестанут.</span><div class="row-gap">
+      <button type="button" class="btn btn-sm btn-secondary" data-cancel-no="${id}">Нет</button>
+      <button type="button" class="btn btn-sm btn-bad" data-cancel-yes="${id}">Да, отменить</button></div>`;
+    return;
+  }
+  const no = e.target.closest('[data-cancel-no]');
+  if (no){ openRequest(+no.dataset.cancelNo); return; }
+  const yes = e.target.closest('[data-cancel-yes]');
+  if (yes){
+    const id = +yes.dataset.cancelYes; yes.disabled = true;
+    try {
+      const r = await api(`/api/requests/${id}/cancel`, {body: {}});
+      myRequests.set(id, r); await loadClient(); openRequest(id); toast(`Заявка № ${id} отменена`);
+    } catch (err) { toast(err.message); openRequest(id); }
+    return;
+  }
   const b = e.target.closest('[data-repeat]'); if (!b) return;
   const r = myRequests.get(+b.dataset.repeat); if (!r || !r.text) return;
   const ta = $('req-text'); ta.value = r.text; $('req-err').hidden = true;
@@ -1079,6 +1110,7 @@ async function sendRequest(){
   try {
     const r = await api('/api/requests', {body:{text}});
     clearInterval(tick); lis.forEach(l => l.classList.add('on')); await wait(200);
+    myRequests.set(r.request.id, r.request);
     out.innerHTML = resultHTML(r.request, r.ml);
     fillBars(out); stagger(out, '.dl > dt, .dl > dd', 22, 0, 14); stagger(out, '.carriers tbody tr', 70, 250);
     me.company = r.company; renderQuota(r.company); loadClient(); refreshQueueBadge();
