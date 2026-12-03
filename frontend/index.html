@@ -165,7 +165,7 @@ kbd{font-family:var(--f-mono);font-size:11px;padding:1px 5px;border:1px solid va
 .gap-lg{margin-top:16px}
 
 label{font-size:13px;font-weight:500;color:var(--ink-2)}
-textarea,input[type=text],input[type=email],input[type=password]{width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);padding:8px 12px;font-size:14px;box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s}
+textarea,input[type=text],input[type=email],input[type=password],input[type=search]{width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);padding:8px 12px;font-size:14px;box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s}
 input[type=text],input[type=email],input[type=password]{height:38px}
 textarea{resize:vertical;min-height:132px;line-height:1.55;padding:10px 12px}
 textarea:focus,input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--focus)}
@@ -173,6 +173,9 @@ textarea:focus,input:focus{outline:none;border-color:var(--brand);box-shadow:0 0
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .hint{font-size:12px;color:var(--muted)}
 .err{color:var(--bad);font-size:13px;font-weight:500}
+.input-sm{height:30px!important;width:220px!important;max-width:100%;font-size:13px!important;padding:4px 10px!important}
+.log-h{flex-wrap:wrap}
+@media (max-width:640px){.input-sm{width:100%!important}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{height:28px;padding:0 10px;border:1px solid var(--line);background:var(--subtle);border-radius:999px;font-size:12.5px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:var(--line-2);background:var(--hover);color:var(--ink)}
@@ -734,7 +737,10 @@ section:not([hidden]) .auth>:nth-child(n+4){animation-delay:.16s}
     </div>
     <div class="card kpis" id="metrics"></div>
     <div class="card">
-      <div class="card-h"><h2 class="card-title">Последние решения</h2><button type="button" class="btn btn-sm btn-secondary" id="log-csv">Скачать CSV</button></div>
+      <div class="card-h log-h"><h2 class="card-title">Последние решения</h2><div class="row-gap">
+        <input type="search" id="log-q" class="input input-sm" placeholder="Поиск: номер, город, действие" aria-label="Поиск по журналу">
+        <div class="chips" id="log-f" role="group" aria-label="Кто принял решение"><button type="button" class="chip" data-lf="all" aria-pressed="true">Все</button><button type="button" class="chip" data-lf="auto" aria-pressed="false">Агенты</button><button type="button" class="chip" data-lf="manual" aria-pressed="false">Люди</button></div>
+        <button type="button" class="btn btn-sm btn-secondary" id="log-csv">Скачать CSV</button></div></div>
       <div class="tbl-wrap"><table><thead><tr><th>Время</th><th>Кто</th><th>Действие</th><th class="t-right">Уверенность</th><th>Результат</th></tr></thead><tbody id="log"></tbody></table></div>
     </div>
   </div>
@@ -1353,9 +1359,21 @@ async function loadAdmin(){
     <div class="kpi"><div class="lbl">Обработано агентом</div><div class="val num" data-count="${share(m.auto)}" data-suffix="%">${share(m.auto)}%</div><div class="sub num">${m.auto} без участия человека</div><div class="bar"><i data-w="${share(m.auto)}" style="background:var(--ok)"></i></div></div>
     <div class="kpi"><div class="lbl">Передано менеджеру</div><div class="val num" data-count="${share(m.manual)}" data-suffix="%">${share(m.manual)}%</div><div class="sub num">${m.queue} ждут проверки сейчас</div><div class="bar"><i data-w="${share(m.manual)}" style="background:var(--warn)"></i></div></div>
     <div class="kpi"><div class="lbl">Тариф ${esc(c.plan_name)}</div><div class="val num" data-count="${usePct}" data-suffix="%">${usePct}%</div><div class="sub num">${c.used} из ${c.limit.toLocaleString('ru-RU')} заявок</div><div class="bar"><i data-w="${usePct}" style="background:var(${usePct >= 90 ? '--warn' : '--ink-2'})"></i></div>${usePct >= 90 ? '<div class="sub" style="color:var(--warn)">Лимит почти исчерпан</div>' : ''}</div>`;
-  $('log').innerHTML = o.log.map(x=>`<tr><td class="muted num" style="white-space:nowrap">${esc(x.at)}</td><td style="white-space:nowrap;font-weight:500">${esc(x.agent)}</td><td>${esc(x.action)}</td><td class="t-right num" style="color:${x.confidence==null?'var(--faint)':x.confidence>=status.threshold?'var(--ok)':'var(--warn)'}">${x.confidence==null?'—':x.confidence+'%'}</td><td>${x.result==='auto'?pill('b-ok','Авто'):pill('b-ink','Человек')}</td></tr>`).join('');
+  journal = o.log; renderLog();
   countUp($('metrics')); fillBars($('metrics')); stagger($('log').parentElement, 'tbody tr', 28, 200);
 }
+let journal = [], logFilter = 'all';
+function renderLog(){
+  const q = $('log-q').value.trim().toLowerCase();
+  const rows = journal.filter(x => (logFilter === 'all' || x.result === logFilter) && (!q || (x.agent + ' ' + x.action).toLowerCase().includes(q)));
+  if (!rows.length){ $('log').innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">Ничего не найдено</td></tr>`; return; }
+  $('log').innerHTML = rows.map(x=>`<tr><td class="muted num" style="white-space:nowrap">${esc(x.at)}</td><td style="white-space:nowrap;font-weight:500">${esc(x.agent)}</td><td>${esc(x.action)}</td><td class="t-right num" style="color:${x.confidence==null?'var(--faint)':x.confidence>=status.threshold?'var(--ok)':'var(--warn)'}">${x.confidence==null?'—':x.confidence+'%'}</td><td>${x.result==='auto'?pill('b-ok','Авто'):pill('b-ink','Человек')}</td></tr>`).join('');
+}
+$('log-q').addEventListener('input', renderLog);
+$('log-f').addEventListener('click', e => {
+  const b = e.target.closest('[data-lf]'); if (!b) return;
+  logFilter = b.dataset.lf; $('log-f').querySelectorAll('[data-lf]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderLog();
+});
 $('log-csv').addEventListener('click', async () => {
   const btn = $('log-csv'); btn.disabled = true;
   try {
