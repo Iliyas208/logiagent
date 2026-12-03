@@ -258,6 +258,11 @@ td input{height:32px!important}
 .kpi .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--hover);margin-top:10px}
 .kpi .bar i{display:block;height:100%}
 
+/* Clickable request rows */
+.req-row{cursor:pointer}
+.req-row.sel td{background:var(--brand-soft)}
+.req-row:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+
 /* Manager's note to the client */
 .mgr-note{margin-top:4px;font-size:12.5px;color:var(--bad)}
 
@@ -962,10 +967,11 @@ function resultHTML(r, ml){
         ${r.carriers.map((c,i)=>`<tr><td>${esc(c.name)}${i===0?'<span class="rec">Рекомендован</span>':''}</td><td class="t-right num">${Math.round(c.reliability*100)}%</td><td class="t-right num"><b>${money(c.price)}</b></td></tr>`).join('')}
       </tbody></table></div></div>`
     : `<div class="note warn">${ICON('alert')}<div><b>${ok ? 'Маршрут вне справочника.' : 'Передано менеджеру.'}</b> ${esc(r.reason || 'Перевозчика подберёт менеджер.')}</div></div>`;
+  const back = r.status === 'returned' && r.manager_note ? `<div class="note warn">${ICON('alert')}<div><b>Менеджер просит уточнить:</b> ${esc(r.manager_note)}</div></div>` : '';
   const hint = ml && ml.intent !== 'request' && ml.intent_conf >= .6
     ? `<div class="note">${ICON('info')}<div><b>ML: похоже, это не заявка, а «${esc(ml.intent_label)}».</b> С таким вопросом лучше обратиться к агенту поддержки — кнопка «Спросить агента».</div></div>` : '';
   return `<div class="card-h"><h2 class="card-title">Заявка <span class="mono">#${r.id}</span></h2><div class="row" style="gap:6px">${r.urgent ? urgentPill() : ''}${modeBadge(r.agent_mode)}${pill(st[1], st[0])}</div></div>
-    <div class="card-b stack">${hint}${fieldsHTML(r)}${meterHTML(r.confidence, thr)}${carriers}</div>`;
+    <div class="card-b stack">${back}${hint}${fieldsHTML(r)}${meterHTML(r.confidence, thr)}${carriers}</div>`;
 }
 const urgentPill = () => `<span class="pill b-bad" title="Срочность определил ML-классификатор">Срочно</span>`;
 function emptyResult(){
@@ -976,12 +982,24 @@ function renderQuota(c){ if (c) $('quota').textContent = `Тариф ${c.plan_na
 async function loadClient(){
   renderQuota(me.company);
   const list = await api('/api/requests');
+  myRequests = new Map(list.map(r => [r.id, r]));
   $('my-list').innerHTML = list.length ? `<div class="tbl-wrap"><table><thead><tr><th>№</th><th>Маршрут</th><th class="t-right">Вес</th><th>Срок</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r => {
     const st = STATUS[r.status] || [r.status,'b-ink'];
-    return `<tr><td class="mono">#${r.id}</td><td>${esc(r.origin||'—')} → ${esc(r.destination||'—')}${r.status === 'returned' && r.manager_note ? `<div class="mgr-note">Менеджер: ${esc(r.manager_note)}</div>` : ''}</td><td class="t-right num">${r.weight_t!=null?wtxt(r.weight_t):'—'}</td><td class="num">${esc(fdate(r.date, r.deadline) || '—')}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${pill(st[1], st[0])}${r.urgent ? urgentPill() : ''}</span></td><td class="t-right"><button type="button" class="btn btn-sm btn-ghost" data-open-chat="Где заявка № ${r.id}?" data-send="1" aria-label="Спросить агента о заявке ${r.id}">Спросить</button></td></tr>`;
+    return `<tr class="req-row" data-req="${r.id}" tabindex="0" aria-label="Открыть заявку ${r.id}"><td class="mono">#${r.id}</td><td>${esc(r.origin||'—')} → ${esc(r.destination||'—')}${r.status === 'returned' && r.manager_note ? `<div class="mgr-note">Менеджер: ${esc(r.manager_note)}</div>` : ''}</td><td class="t-right num">${r.weight_t!=null?wtxt(r.weight_t):'—'}</td><td class="num">${esc(fdate(r.date, r.deadline) || '—')}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${pill(st[1], st[0])}${r.urgent ? urgentPill() : ''}</span></td><td class="t-right"><button type="button" class="btn btn-sm btn-ghost" data-open-chat="Где заявка № ${r.id}?" data-send="1" aria-label="Спросить агента о заявке ${r.id}">Спросить</button></td></tr>`;
   }).join('')}</tbody></table></div>` : `<div class="empty">${ICON('inbox')}<b>Заявок пока нет</b><span>Отправьте первую заявку агенту.</span></div>`;
   stagger($('my-list'), 'tbody tr', 30, 150);
 }
+let myRequests = new Map();
+function openRequest(id){
+  const r = myRequests.get(id); if (!r) return;
+  const out = $('agent-out');
+  out.innerHTML = resultHTML(r);
+  fillBars(out); stagger(out, '.dl > dt, .dl > dd', 18, 0, 14);
+  document.querySelectorAll('#my-list .req-row').forEach(tr => tr.classList.toggle('sel', +tr.dataset.req === id));
+  out.scrollIntoView({block: 'nearest', behavior: motion ? 'smooth' : 'auto'});
+}
+$('my-list').addEventListener('click', e => { if (e.target.closest('button')) return; const tr = e.target.closest('.req-row'); if (tr) openRequest(+tr.dataset.req); });
+$('my-list').addEventListener('keydown', e => { const tr = e.target.closest('.req-row'); if (tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openRequest(+tr.dataset.req); } });
 async function sendRequest(){
   const text = $('req-text').value.trim(), err = $('req-err'); err.hidden = true;
   if (text.length < 8){ err.textContent = 'Опишите груз: откуда, куда, вес и когда.'; err.hidden = false; return; }
