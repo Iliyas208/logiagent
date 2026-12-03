@@ -1148,6 +1148,7 @@ $('chat-form').addEventListener('submit', async e => {
     $('chat-log').scrollTop = 1e6;
     chatHistory.push({role:'user', content:q}, {role:'assistant', content:r.reply});
     chatHistory = chatHistory.slice(-10);
+    saveChat();
   } catch (err) { pending.innerHTML = `<b>ОШИБКА</b>${esc(err.message)}`; }
   finally { $('chat-send').disabled = false; }
 });
@@ -1155,7 +1156,19 @@ $('chat-form').addEventListener('submit', async e => {
 const fab = $('chat-fab'), panel = $('chat-panel');
 const GREETING = '<b>АГЕНТ ПОДДЕРЖКИ</b>Здравствуйте! Спросите, где ваш груз — например, «где заявка № 1042?» — или задайте вопрос про сроки, документы и оплату.';
 const chatAllowed = () => !!me && me.user.role === 'client';
-function resetChat(){ chatHistory = []; $('chat-log').innerHTML = ''; chatAdd('bot', GREETING); }
+const CHAT_KEY = 'logiagent-chat';
+function resetChat(){ chatHistory = []; $('chat-log').innerHTML = ''; chatAdd('bot', GREETING); try { sessionStorage.removeItem(CHAT_KEY); } catch (e) {} }
+function saveChat(){
+  if (!me) return;
+  try { sessionStorage.setItem(CHAT_KEY, JSON.stringify({uid: me.user.email, history: chatHistory, html: $('chat-log').innerHTML})); } catch (e) {}
+}
+function restoreChat(){
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CHAT_KEY) || 'null');
+    if (!c || !me || c.uid !== me.user.email) return resetChat();
+    chatHistory = c.history || []; $('chat-log').innerHTML = c.html || ''; $('chat-log').scrollTop = 1e6;
+  } catch (e) { resetChat(); }
+}
 function updateFab(){ if (!chatAllowed()) closeChat(); fab.hidden = !chatAllowed() || panel.classList.contains('open') || !document.body.classList.contains('is-app'); }
 function openChat(question, send){
   if (!chatAllowed()) return;
@@ -1424,12 +1437,13 @@ $('req-send').addEventListener('click', sendRequest);
 if (/Mac|iPhone|iPad/.test(navigator.platform)) $('req-kbd').innerHTML = 'Отправить: <kbd>⌘</kbd>+<kbd>Enter</kbd>';
 $('req-text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !$('req-send').disabled){ e.preventDefault(); sendRequest(); } });
 $('req-text').value = EXAMPLES[0];
-resetChat();
+chatAdd('bot', GREETING);
 
 (async () => {
   try { status = await api('/api/status'); } catch (e) {}
   renderStatus();
   await loadMe();
+  restoreChat();
   refreshQueueBadge();
   if (me) await stripeReturn();
   if (!$('co-done').hidden) show('checkout');
