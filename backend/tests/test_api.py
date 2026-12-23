@@ -90,6 +90,29 @@ def test_incomplete_request_goes_to_manager(client):
     assert req["id"] in [q["id"] for q in queue]
 
 
+@pytest.mark.parametrize("text, missing", [
+    ("12 т цемента из Шымкента в Тараз, тент, ул. Абая 5", "дата"),
+    ("12 т цемента из Шымкента 28 ноября, тент, ул. Абая 5", "маршрут"),
+    ("цемент из Шымкента в Тараз 28 ноября, тент, ул. Абая 5", "вес"),
+])
+def test_missing_required_field_always_goes_to_manager(client, text, missing):
+    """Vehicle and address used to lift such requests to exactly 80 points, i.e. past the threshold."""
+    r = client.post("/api/requests", headers=login(client, "client"), json={"text": text}).json()
+    assert r["missing"] == [missing]
+    assert r["request"]["status"] == "review" and r["request"]["confidence"] < 80
+    assert missing in r["request"]["reason"] and r["request"]["carriers"] is None
+
+
+def test_confident_llm_cannot_pass_request_without_date(monkeypatch):
+    monkeypatch.setenv("AGENT_MODE", "groq")
+    monkeypatch.setattr(intake.groq, "extract", lambda *a: {
+        "origin": "Шымкент", "destination": "Тараз", "weight_t": 12, "date": None, "deadline": False,
+        "vehicle_type": "Тентованная фура, 20 т", "unload_address": "ул. Абая 5", "cargo": "цемент",
+        "confidence": 99, "missing": [], "comment": ""})
+    out = intake.process("12 т цемента из Шымкента в Тараз, тент, ул. Абая 5", [], date(2026, 11, 1))
+    assert out["status"] == "review" and out["confidence"] == 79 and out["reason"] == "Не хватает: дата"
+
+
 def test_limit_blocks_new_requests(client):
     with db._Session() as s:
         s.get(db.Company, 1).plan, s.get(db.Company, 1).used = "start", 50

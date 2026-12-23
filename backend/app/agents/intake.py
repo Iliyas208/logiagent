@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 VEHICLES = ["Тентованная фура, 20 т", "Рефрижератор", "Изотермический фургон", "Бортовая платформа",
             "Контейнеровоз", "Газель, 1,5 т", "Малотоннажный, 5 т", "Среднетоннажный, 10 т"]
 FIELD_NAMES = ["маршрут", "вес", "дата", "тип машины", "адрес"]
+REQUIRED = {"маршрут", "вес", "дата"}  # without any of these a request always goes to a manager
 
 SYSTEM = """Ты агент приёма заявок транспортной компании в Казахстане. Клиенты пишут заявки на перевозку свободным текстом. Извлеки поля заявки так, как их указал клиент.
 
@@ -153,7 +154,10 @@ def process(text: str, carriers, today: date | None = None) -> dict:
     confidence = score if llm_conf is None else min(score, llm_conf)
     if mode == "llm-refused":
         confidence = min(confidence, 30)
-    auto = confidence >= config.threshold()
+    incomplete = bool(REQUIRED & set(missing))
+    if incomplete:  # the other fields alone can add up to exactly 80, so keep the score below the threshold
+        confidence = min(confidence, max(0, config.threshold() - 1))
+    auto = confidence >= config.threshold() and not incomplete
 
     km, ranked = rank_carriers(carriers, f["origin"], f["destination"], f["vehicle"])
     if auto:
