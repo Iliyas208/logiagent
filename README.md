@@ -22,6 +22,13 @@
 | Kakharman Dias | Backend, DevOps / QA |
 | Keneskhanov Yerkebulan | ML, Frontend |
 
+В таблице вся команда дипломного проекта. Курсовой проект по дисциплине Project Research защищают двое, зоны ответственности на защите:
+
+| Участник | За что отвечает |
+|---|---|
+| Rakhymzhan Iliyas | агенты, архитектура сервера, веб-интерфейс |
+| Kakharman Dias | классификаторы, база данных, тесты, проверка на 36 заявках ([evaluation](evaluation/summary.md)), Docker |
+
 Контакт тимлида: Telegram @Rakhymzhaniliyas
 
 ## Запуск
