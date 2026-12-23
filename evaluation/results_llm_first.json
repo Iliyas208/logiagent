@@ -1,0 +1,938 @@
+[
+ {
+  "id": 1,
+  "group": "complete",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.083,
+  "got": {
+   "origin": "Шымкент",
+   "destination": "Тараз",
+   "weight_t": 12.0,
+   "date": "2026-12-28",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": "ул. Абая, 5"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 95,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 2,
+  "group": "complete",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.096,
+  "got": {
+   "origin": "Костанай",
+   "destination": "Астана",
+   "weight_t": 15.0,
+   "date": "2026-12-27",
+   "vehicle": "Рефрижератор",
+   "address": "пр. Республики, 40"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 95,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 3,
+  "group": "complete",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 0.815,
+  "got": {
+   "origin": "Актау",
+   "destination": "Атырау",
+   "weight_t": 18.0,
+   "date": "2026-12-30",
+   "vehicle": "Контейнеровоз",
+   "address": "ул. Сатпаева, 17"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 95,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 4,
+  "group": "complete",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.082,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Туркестан",
+   "weight_t": 1.2,
+   "date": "2026-12-26",
+   "vehicle": "Газель, 1,5 т",
+   "address": "ул. Тауке хана, 88"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 95,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 5,
+  "group": "complete",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 0.873,
+  "got": {
+   "origin": "Павлодар",
+   "destination": "Караганда",
+   "weight_t": 19.0,
+   "date": "2026-12-29",
+   "vehicle": "Бортовая платформа",
+   "address": "пр. Бухар жырау, 51"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 95,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 6,
+  "group": "complete",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 0.976,
+  "got": {
+   "origin": "Петропавловск",
+   "destination": "Кокшетау",
+   "weight_t": 6.0,
+   "date": "2026-12-28",
+   "vehicle": "Изотермический фургон",
+   "address": "ул. Ауэзова, 120"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 95,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 7,
+  "group": "missing",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 0.95,
+  "got": {
+   "origin": "Шымкент",
+   "destination": "Караганда",
+   "weight_t": 8.0,
+   "date": "2026-12-24",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": "ул. Ермекова, 14"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 95,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 8,
+  "group": "missing",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.155,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Астана",
+   "weight_t": null,
+   "date": "2026-12-27",
+   "vehicle": "Рефрижератор",
+   "address": "ул. Кенесары, 40"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан вес груза."
+ },
+ {
+  "id": 9,
+  "group": "missing",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.2,
+  "got": {
+   "origin": null,
+   "destination": "Тараз",
+   "weight_t": 10.0,
+   "date": "2026-12-29",
+   "vehicle": "Бортовая платформа",
+   "address": "ул. Толе би, 33"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан пункт отправления."
+ },
+ {
+  "id": 10,
+  "group": "missing",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.174,
+  "got": {
+   "origin": "Уральск",
+   "destination": null,
+   "weight_t": 5.0,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 30,
+  "status": "review",
+  "reason": "Не указаны пункт назначения, тип машины и адрес выгрузки."
+ },
+ {
+  "id": 11,
+  "group": "missing",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 0.943,
+  "got": {
+   "origin": "Семей",
+   "destination": "Павлодар",
+   "weight_t": null,
+   "date": null,
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 30,
+  "status": "review",
+  "reason": "Не указаны вес, дата, тип машины и адрес выгрузки"
+ },
+ {
+  "id": 12,
+  "group": "missing",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.136,
+  "got": {
+   "origin": null,
+   "destination": null,
+   "weight_t": 3.0,
+   "date": "2026-12-24",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 30,
+  "status": "review",
+  "reason": "Не указаны маршрут, тип машины и адрес выгрузки."
+ },
+ {
+  "id": 13,
+  "group": "informal",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 0.947,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Астана",
+   "weight_t": 20.0,
+   "date": "2026-12-27",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 90,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 14,
+  "group": "informal",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.149,
+  "got": {
+   "origin": "Караганда",
+   "destination": "Астана",
+   "weight_t": 2.0,
+   "date": "2026-12-24",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины и точный адрес выгрузки."
+ },
+ {
+  "id": 15,
+  "group": "informal",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.08,
+  "got": {
+   "origin": "Тараз",
+   "destination": "Кызылорда",
+   "weight_t": 7.0,
+   "date": "2026-12-30",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины и точный адрес выгрузки."
+ },
+ {
+  "id": 16,
+  "group": "informal",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 0.939,
+  "got": {
+   "origin": "Шымкент",
+   "destination": "Актобе",
+   "weight_t": 20.0,
+   "date": "2026-12-28",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 90,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 17,
+  "group": "informal",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.112,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Тараз",
+   "weight_t": 1.5,
+   "date": "2026-12-25",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 65,
+  "status": "review",
+  "reason": "Не указан тип машины и адрес выгрузки."
+ },
+ {
+  "id": 18,
+  "group": "informal",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.033,
+  "got": {
+   "origin": "Атырау",
+   "destination": "Уральск",
+   "weight_t": 9.0,
+   "date": "2026-12-29",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 80,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 19,
+  "group": "typos",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.27,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Астана",
+   "weight_t": 10.0,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины и точный адрес выгрузки."
+ },
+ {
+  "id": 20,
+  "group": "typos",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.515,
+  "got": {
+   "origin": "Шимкент",
+   "destination": "Алматы",
+   "weight_t": 4.0,
+   "date": "2026-12-27",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": false,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины и адрес выгрузки."
+ },
+ {
+  "id": 21,
+  "group": "typos",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 0.965,
+  "got": {
+   "origin": "Атырау",
+   "destination": "Актобе",
+   "weight_t": 14.0,
+   "date": "2026-12-29",
+   "vehicle": "Рефрижератор",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 80,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 22,
+  "group": "typos",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 3.153,
+  "got": {
+   "origin": "Караганда",
+   "destination": "Костанай",
+   "weight_t": 15.0,
+   "date": "2026-12-30",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 80,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 23,
+  "group": "typos",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 4.48,
+  "got": {
+   "origin": "Петропавловск",
+   "destination": "Астана",
+   "weight_t": 0.6,
+   "date": "2026-12-26",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 80,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 24,
+  "group": "typos",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 5.945,
+  "got": {
+   "origin": "Усть-Каменогорск",
+   "destination": "Семей",
+   "weight_t": 11.0,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины и адрес выгрузки."
+ },
+ {
+  "id": 25,
+  "group": "ambiguous",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 3.018,
+  "got": {
+   "origin": "Шымкент",
+   "destination": "Тараз",
+   "weight_t": 12.0,
+   "date": "2026-12-28",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 85,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 26,
+  "group": "ambiguous",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 4.31,
+  "got": {
+   "origin": "Астана",
+   "destination": "Костанай",
+   "weight_t": 2.5,
+   "date": "2027-01-15",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины и точный адрес выгрузки."
+ },
+ {
+  "id": 27,
+  "group": "ambiguous",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.153,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Караганда",
+   "weight_t": 9.0,
+   "date": "2026-12-27",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины и точный адрес выгрузки."
+ },
+ {
+  "id": 28,
+  "group": "ambiguous",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 3.25,
+  "got": {
+   "origin": "Павлодар",
+   "destination": "Экибастуз",
+   "weight_t": null,
+   "date": "2026-12-29",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 30,
+  "status": "review",
+  "reason": "Не указаны вес, тип машины и точный адрес выгрузки."
+ },
+ {
+  "id": 29,
+  "group": "ambiguous",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 4.364,
+  "got": {
+   "origin": "Тараз",
+   "destination": null,
+   "weight_t": 6.0,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 30,
+  "status": "review",
+  "reason": "Не указаны точный пункт назначения, тип машины и адрес выгрузки."
+ },
+ {
+  "id": 30,
+  "group": "ambiguous",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 3.306,
+  "got": {
+   "origin": "Актобе",
+   "destination": "Астана",
+   "weight_t": null,
+   "date": null,
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": false,
+   "address": true
+  },
+  "confidence": 45,
+  "status": "review",
+  "reason": "Не указаны вес, дата и адрес выгрузки."
+ },
+ {
+  "id": 31,
+  "group": "conversion",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.313,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Шымкент",
+   "weight_t": 0.85,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины и адрес выгрузки."
+ },
+ {
+  "id": 32,
+  "group": "conversion",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 1.126,
+  "got": {
+   "origin": "Астана",
+   "destination": "Павлодар",
+   "weight_t": 10.0,
+   "date": "2026-12-29",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 90,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 33,
+  "group": "conversion",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 4.063,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Усть‑Каменогорск",
+   "weight_t": 12.5,
+   "date": "2027-01-05",
+   "vehicle": "Рефрижератор",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": false,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 85,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 34,
+  "group": "conversion",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 3.622,
+  "got": {
+   "origin": "Караганда",
+   "destination": "Актау",
+   "weight_t": 6.0,
+   "date": "2027-01-10",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 65,
+  "status": "review",
+  "reason": "Не указан тип машины и адрес выгрузки."
+ },
+ {
+  "id": 35,
+  "group": "conversion",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 4.647,
+  "got": {
+   "origin": "Кызылорда",
+   "destination": "Туркестан",
+   "weight_t": 7.0,
+   "date": "2026-12-25",
+   "vehicle": null,
+   "address": "ул. Яссауи, 9"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 85,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 36,
+  "group": "conversion",
+  "mode": "llm:openai/gpt-oss-120b",
+  "attempts": 1,
+  "seconds": 6.439,
+  "got": {
+   "origin": "Семей",
+   "destination": "Астана",
+   "weight_t": 16.0,
+   "date": "2026-12-30",
+   "vehicle": null,
+   "address": "мкр. Самал, 12"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не указан тип машины."
+ }
+]

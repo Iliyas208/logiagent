@@ -1,0 +1,938 @@
+[
+ {
+  "id": 1,
+  "group": "complete",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.001,
+  "got": {
+   "origin": "Шымкент",
+   "destination": "Тараз",
+   "weight_t": 12.0,
+   "date": "2026-12-28",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": "ул. Абая, 5"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 98,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 2,
+  "group": "complete",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Костанай",
+   "destination": "Астана",
+   "weight_t": 15.0,
+   "date": "2026-12-27",
+   "vehicle": "Рефрижератор",
+   "address": "пр. Республики, 40"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 98,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 3,
+  "group": "complete",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Актау",
+   "destination": "Атырау",
+   "weight_t": 18.0,
+   "date": "2026-12-30",
+   "vehicle": "Контейнеровоз",
+   "address": "ул. Сатпаева, 17"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 98,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 4,
+  "group": "complete",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Туркестан",
+   "weight_t": 1.2,
+   "date": "2026-12-26",
+   "vehicle": "Газель, 1,5 т",
+   "address": "ул. Тауке хана, 88"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 98,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 5,
+  "group": "complete",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Павлодар",
+   "destination": "Караганда",
+   "weight_t": 19.0,
+   "date": "2026-12-29",
+   "vehicle": "Бортовая платформа",
+   "address": "пр. Бухар жырау, 51"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 98,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 6,
+  "group": "complete",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Петропавловск",
+   "destination": null,
+   "weight_t": 6.0,
+   "date": "2026-12-28",
+   "vehicle": "Изотермический фургон",
+   "address": "ул. Ауэзова, 120"
+  },
+  "correct": {
+   "origin": true,
+   "destination": false,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 79,
+  "status": "review",
+  "reason": "Не хватает: маршрут"
+ },
+ {
+  "id": 7,
+  "group": "missing",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Шымкент",
+   "destination": "Караганда",
+   "weight_t": 8.0,
+   "date": null,
+   "vehicle": "Тентованная фура, 20 т",
+   "address": "ул. Ермекова, 14"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 79,
+  "status": "review",
+  "reason": "Не хватает: дата"
+ },
+ {
+  "id": 8,
+  "group": "missing",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Астана",
+   "weight_t": null,
+   "date": "2026-12-27",
+   "vehicle": "Рефрижератор",
+   "address": "ул. Кенесары, 40"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 75,
+  "status": "review",
+  "reason": "Не хватает: вес"
+ },
+ {
+  "id": 9,
+  "group": "missing",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": null,
+   "destination": "Тараз",
+   "weight_t": 10.0,
+   "date": "2026-12-29",
+   "vehicle": "Бортовая платформа",
+   "address": "ул. Толе би, 33"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 79,
+  "status": "review",
+  "reason": "Не хватает: маршрут"
+ },
+ {
+  "id": 10,
+  "group": "missing",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Уральск",
+   "destination": null,
+   "weight_t": 5.0,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 66,
+  "status": "review",
+  "reason": "Не хватает: маршрут, адрес"
+ },
+ {
+  "id": 11,
+  "group": "missing",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Семей",
+   "destination": "Павлодар",
+   "weight_t": null,
+   "date": null,
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 35,
+  "status": "review",
+  "reason": "Не хватает: вес, дата, тип машины, адрес"
+ },
+ {
+  "id": 12,
+  "group": "missing",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": null,
+   "destination": null,
+   "weight_t": 3.0,
+   "date": "2026-12-24",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 51,
+  "status": "review",
+  "reason": "Не хватает: маршрут, адрес"
+ },
+ {
+  "id": 13,
+  "group": "informal",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Астана",
+   "weight_t": 20.0,
+   "date": "2026-12-27",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 90,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 14,
+  "group": "informal",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Караганда",
+   "destination": "Астана",
+   "weight_t": 2.0,
+   "date": "2026-12-24",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 86,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 15,
+  "group": "informal",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Кызылорда",
+   "destination": "Тараз",
+   "weight_t": 7.0,
+   "date": null,
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": false,
+   "destination": false,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 66,
+  "status": "review",
+  "reason": "Не хватает: дата, адрес"
+ },
+ {
+  "id": 16,
+  "group": "informal",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Шымкент",
+   "destination": "Актобе",
+   "weight_t": 20.0,
+   "date": null,
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 70,
+  "status": "review",
+  "reason": "Не хватает: дата, адрес"
+ },
+ {
+  "id": 17,
+  "group": "informal",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Тараз",
+   "weight_t": null,
+   "date": "2026-12-25",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": false,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 55,
+  "status": "review",
+  "reason": "Не хватает: вес, тип машины, адрес"
+ },
+ {
+  "id": 18,
+  "group": "informal",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Атырау",
+   "destination": "Уральск",
+   "weight_t": 9.0,
+   "date": "2026-12-29",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 86,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 19,
+  "group": "typos",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": null,
+   "destination": null,
+   "weight_t": null,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": false,
+   "destination": false,
+   "weight_t": false,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 20,
+  "status": "review",
+  "reason": "Не хватает: маршрут, вес, тип машины, адрес"
+ },
+ {
+  "id": 20,
+  "group": "typos",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": null,
+   "destination": "Алматы",
+   "weight_t": 4.0,
+   "date": null,
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": false,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 46,
+  "status": "review",
+  "reason": "Не хватает: маршрут, дата, адрес"
+ },
+ {
+  "id": 21,
+  "group": "typos",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Атырау",
+   "destination": "Актобе",
+   "weight_t": 14.0,
+   "date": "2026-12-29",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": false,
+   "address": true
+  },
+  "confidence": 86,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 22,
+  "group": "typos",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Караганда",
+   "destination": null,
+   "weight_t": 15.0,
+   "date": "2026-12-30",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": false,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 66,
+  "status": "review",
+  "reason": "Не хватает: маршрут, адрес"
+ },
+ {
+  "id": 23,
+  "group": "typos",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Петропавловск",
+   "destination": "Астана",
+   "weight_t": 0.6,
+   "date": null,
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 66,
+  "status": "review",
+  "reason": "Не хватает: дата, адрес"
+ },
+ {
+  "id": 24,
+  "group": "typos",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": null,
+   "destination": "Семей",
+   "weight_t": 11.0,
+   "date": null,
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": false,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 46,
+  "status": "review",
+  "reason": "Не хватает: маршрут, дата, адрес"
+ },
+ {
+  "id": 25,
+  "group": "ambiguous",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Шымкент",
+   "destination": "Тараз",
+   "weight_t": 12.0,
+   "date": "2026-12-28",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 90,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 26,
+  "group": "ambiguous",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Астана",
+   "destination": "Костанай",
+   "weight_t": 2.5,
+   "date": null,
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 66,
+  "status": "review",
+  "reason": "Не хватает: дата, адрес"
+ },
+ {
+  "id": 27,
+  "group": "ambiguous",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Караганда",
+   "weight_t": 9.0,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 86,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 28,
+  "group": "ambiguous",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Павлодар",
+   "destination": null,
+   "weight_t": null,
+   "date": "2026-12-29",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": false,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 35,
+  "status": "review",
+  "reason": "Не хватает: маршрут, вес, тип машины, адрес"
+ },
+ {
+  "id": 29,
+  "group": "ambiguous",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Тараз",
+   "destination": "Алматы",
+   "weight_t": 6.0,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": false,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 86,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 30,
+  "group": "ambiguous",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Актобе",
+   "destination": "Астана",
+   "weight_t": null,
+   "date": null,
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 35,
+  "status": "review",
+  "reason": "Не хватает: вес, дата, тип машины, адрес"
+ },
+ {
+  "id": 31,
+  "group": "conversion",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Шымкент",
+   "weight_t": 0.85,
+   "date": "2026-12-28",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 86,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 32,
+  "group": "conversion",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Астана",
+   "destination": "Павлодар",
+   "weight_t": 0.5,
+   "date": "2026-12-29",
+   "vehicle": "Тентованная фура, 20 т",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": false,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 90,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 33,
+  "group": "conversion",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Алматы",
+   "destination": "Усть-Каменогорск",
+   "weight_t": 12.5,
+   "date": "2027-01-05",
+   "vehicle": "Рефрижератор",
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 90,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 34,
+  "group": "conversion",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Караганда",
+   "destination": "Актау",
+   "weight_t": 2.0,
+   "date": "2027-01-10",
+   "vehicle": null,
+   "address": null
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": false,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 86,
+  "status": "auto",
+  "reason": null
+ },
+ {
+  "id": 35,
+  "group": "conversion",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Кызылорда",
+   "destination": "Туркестан",
+   "weight_t": 7.0,
+   "date": null,
+   "vehicle": null,
+   "address": "ул. Яссауи, 9"
+  },
+  "correct": {
+   "origin": true,
+   "destination": true,
+   "weight_t": true,
+   "date": false,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 76,
+  "status": "review",
+  "reason": "Не хватает: дата"
+ },
+ {
+  "id": 36,
+  "group": "conversion",
+  "mode": "rules",
+  "attempts": 1,
+  "seconds": 0.0,
+  "got": {
+   "origin": "Павлодар",
+   "destination": "Астана",
+   "weight_t": 16.0,
+   "date": "2026-12-30",
+   "vehicle": null,
+   "address": "мкр. Самал, 12"
+  },
+  "correct": {
+   "origin": false,
+   "destination": true,
+   "weight_t": true,
+   "date": true,
+   "vehicle": true,
+   "address": true
+  },
+  "confidence": 96,
+  "status": "auto",
+  "reason": null
+ }
+]

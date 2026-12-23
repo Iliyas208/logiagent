@@ -5,6 +5,7 @@ API call fails, the rule-based fallback runs and the result is labelled "rules".
 """
 import json
 import logging
+import re
 from datetime import date
 
 import anthropic
@@ -19,6 +20,10 @@ VEHICLES = ["Тентованная фура, 20 т", "Рефрижератор"
             "Контейнеровоз", "Газель, 1,5 т", "Малотоннажный, 5 т", "Среднетоннажный, 10 т"]
 FIELD_NAMES = ["маршрут", "вес", "дата", "тип машины", "адрес"]
 REQUIRED = {"маршрут", "вес", "дата"}  # without any of these a request always goes to a manager
+# Any sign of a date in the customer's text. The model sometimes fills in "tomorrow" although no date was given.
+DATE_HINT = re.compile(r"\d{1,2}\s*[.,/-]\s*\d{1,2}|январ|феврал|март|апрел|\bма[йяе]\b|июн|июл|август|сентябр|октябр|ноябр|д[еи]кабр"
+                       r"|\bдек\b|\bянв\b|\bфев\b|\bмар\b|\bапр\b|\bавг\b|\bсен\b|\bокт\b|\bноя\b|сегодня|завтра|понедельник|вторник"
+                       r"|\bсред[ауы]\b|четверг|пятниц|суббот|воскресен|выходн|числ|через|недел|месяц|дн[яей]|\bдень\b", re.I)
 
 SYSTEM = """Ты агент приёма заявок транспортной компании в Казахстане. Клиенты пишут заявки на перевозку свободным текстом. Извлеки поля заявки так, как их указал клиент.
 
@@ -125,6 +130,8 @@ def process(text: str, carriers, today: date | None = None) -> dict:
             mode = f"llm:{config.model_name()}"
             llm_conf = max(0, min(100, int(raw.get("confidence") or 0)))
             comment = (raw.get("comment") or "").strip()
+            if raw.get("date") and not DATE_HINT.search(text):
+                raw["date"], comment = None, ""
         except AgentRefused:
             mode = "llm-refused"
             comment = "Агент отказался обрабатывать текст, нужна проверка человеком."

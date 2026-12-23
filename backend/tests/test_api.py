@@ -113,6 +113,33 @@ def test_confident_llm_cannot_pass_request_without_date(monkeypatch):
     assert out["status"] == "review" and out["confidence"] == 79 and out["reason"] == "Не хватает: дата"
 
 
+def _llm(monkeypatch, **kw):
+    raw = {"origin": "Шымкент", "destination": "Караганда", "weight_t": 8, "date": "2026-12-24", "deadline": False,
+           "vehicle_type": "Тентованная фура, 20 т", "unload_address": "ул. Ермекова, 14", "cargo": "мука",
+           "confidence": 95, "missing": [], "comment": ""} | kw
+    monkeypatch.setenv("AGENT_MODE", "groq")
+    monkeypatch.setattr(intake.groq, "extract", lambda *a: raw)
+
+
+def test_date_invented_by_llm_is_dropped(monkeypatch):
+    """Found in evaluation/: the model answered "tomorrow" for a request that had no date at all."""
+    _llm(monkeypatch)
+    out = intake.process("Перевезти 8 тонн муки из Шымкента в Караганду, тент, ул. Ермекова, 14.", [], date(2026, 12, 23))
+    assert out["fields"]["date"] is None and out["status"] == "review" and out["reason"] == "Не хватает: дата"
+
+
+@pytest.mark.parametrize("when", ["завтра", "28 декабря", "28.12", "28 дек", "в эту пятницу", "28 числа", "через 2 дня"])
+def test_date_from_text_is_kept(monkeypatch, when):
+    _llm(monkeypatch)
+    assert intake.process(f"8 т муки из Шымкента в Караганду {when}", [], date(2026, 12, 23))["fields"]["date"] == "2026-12-24"
+
+
+def test_city_with_typographic_hyphen(monkeypatch):
+    _llm(monkeypatch, destination="Усть\u2011Каменогорск")
+    out = intake.process("8 т муки из Шымкента в Усть-Каменогорск завтра", [], date(2026, 12, 23))
+    assert out["fields"]["destination"] == "Усть-Каменогорск" and out["km"]
+
+
 def test_limit_blocks_new_requests(client):
     with db._Session() as s:
         s.get(db.Company, 1).plan, s.get(db.Company, 1).used = "start", 50

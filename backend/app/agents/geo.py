@@ -22,6 +22,7 @@ def normalize_city(name: str | None) -> str | None:
     """Map any spelling or case form ("Алматы", "из Алматы", "Караганду") to the directory name."""
     if not name:
         return None
+    name = re.sub(r"[\u2010-\u2015]", "-", name)  # models may return typographic hyphens: Усть‑Каменогорск
     low = name.lower()
     for city, stem, _, _ in CITIES:
         if re.search(stem, low):
